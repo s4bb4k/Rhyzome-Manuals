@@ -1,0 +1,276 @@
+% !TeX root = ../main.tex
+\section{Requisitos previos}
+\label{sec:requisitos_previos}
+
+Antes de instalar Rhyzome V2, se debe preparar un entorno que permita ejecutar el backend y el frontend, gestionar sus dependencias y acceder al servicio de autenticación. Los procedimientos de este manual toman como referencia Windows y PowerShell.
+
+\subsection{Requisitos de software}
+\label{subsec:requisitos_software}
+
+La Tabla~\ref{tab:requisitos_software} presenta las herramientas necesarias y las versiones de referencia verificadas. Estas versiones no representan necesariamente los requisitos mínimos compatibles.
+
+\begin{table}[H]
+	\centering
+	\caption{Requisitos de software para Rhyzome V2}
+	\label{tab:requisitos_software}
+	\begin{tabularx}{\textwidth}{|p{2.8cm}|p{3.5cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Herramienta} & \textbf{Versión de referencia} & \textbf{Propósito} \\ \hline
+		Python & 3.11.9 & Ejecución del backend y los modelos de aprendizaje automático. \\ \hline
+		pip & 24.0 & Gestión de dependencias de Python. \\ \hline
+		Node.js & 24.22.0 & Ejecución de las herramientas del frontend. \\ \hline
+		npm & 11.19.1 & Gestión de dependencias del frontend. \\ \hline
+		Git & 2.56.0.windows.2 & Obtención y control de versiones del código fuente. \\ \hline
+		Navegador web & Actualizado & Acceso a la aplicación. \\ \hline
+		Supabase & Servicio en la nube & Autenticación de usuarios. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsubsection{Herramientas complementarias}
+\label{subsubsec:herramientas_complementarias}
+
+Las siguientes herramientas facilitan la instalación y verificación del sistema. El uso de un IDE es opcional.
+
+\begin{table}[H]
+	\centering
+	\caption{Herramientas complementarias}
+	\label{tab:herramientas_complementarias}
+	\begin{tabularx}{\textwidth}{|p{4cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Herramienta} & \textbf{Propósito} \\ \hline
+		PyCharm & Desarrollo del backend y gestión del intérprete de Python. \\ \hline
+		Visual Studio Code & Edición del código fuente y archivos de configuración. \\ \hline
+		PowerShell & Terminal utilizada en los procedimientos de este manual. \\ \hline
+		Postman & Verificación de la API REST. \\ \hline
+		GitHub & Acceso a los repositorios del proyecto. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsubsection{Verificación de las herramientas}
+\label{subsubsec:verificacion_herramientas}
+
+Ejecutar los siguientes comandos desde PowerShell:
+
+\begin{lstlisting}[style=rhyzome]
+	py -3.11 -m pip --version
+	py -3.11 --version
+	npm.cmd --version
+	node --version
+	git --version
+\end{lstlisting}
+
+La Tabla~\ref{tab:verificacion_herramientas} presenta los resultados obtenidos en el ambiente de referencia.
+
+\begin{table}[H]
+	\centering
+	\caption{Resultados de la verificación de herramientas}
+	\label{tab:verificacion_herramientas}
+	\begin{tabularx}{\textwidth}{|p{6cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Comando} & \textbf{Resultado obtenido} \\ \hline
+		\texttt{py -3.11 -m pip --version} & pip 24.0 (Python 3.11) \\ \hline
+		\texttt{py -3.11 --version} & Python 3.11.9 \\ \hline
+		\texttt{npm.cmd --version} & 11.19.1 \\ \hline
+		\texttt{node --version} & v24.22.0 \\ \hline
+		\texttt{git --version} & git version 2.56.0.windows.2 \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+La Figura~\ref{fig:verificacion_herramientas} evidencia la ejecución satisfactoria de los comandos. Esta comprobación no sustituye la instalación de las dependencias de cada componente.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{02_verificacion_herramientas.png}
+	\caption{Verificación de herramientas del ambiente local}
+	\label{fig:verificacion_herramientas}
+	\fuentepropia
+\end{figure}
+
+\subsubsection{Selección de la versión de Python}
+\label{subsubsec:seleccion_python}
+
+En Windows pueden coexistir diferentes versiones de Python. Para consultar las instalaciones registradas, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	py -0p
+	py -3.11 --version
+\end{lstlisting}
+
+En el equipo de referencia, Python 3.14.5 es la versión predeterminada del lanzador y Python 3.11.9 es la versión seleccionada para el backend.
+
+\begin{nota}
+	No es necesario desinstalar otras versiones de Python. Se recomienda crear un entorno virtual independiente con Python 3.11 para aislar las dependencias del backend.
+\end{nota}
+
+\subsubsection{Consideraciones sobre PowerShell}
+\label{subsubsec:consideraciones_powershell}
+
+Si PowerShell bloquea la ejecución de npm mediante scripts, utilizar \texttt{npm.cmd} en lugar de modificar las políticas de seguridad del sistema.
+
+\begin{advertencia}
+	Si un comando no es reconocido, comprobar la instalación de la herramienta y su disponibilidad en las rutas de ejecución del sistema operativo.
+\end{advertencia}
+
+\FloatBarrier
+\subsection{Requisitos del entorno}
+\label{subsec:requisitos_entorno}
+
+\subsubsection{Sistema operativo y recursos del equipo}
+\label{subsubsec:sistema_operativo}
+
+Los procedimientos se describen para Windows. En Linux o macOS pueden requerirse ajustes en los comandos y rutas. El equipo debe disponer de recursos suficientes para ejecutar ambos componentes y los procesos de generación y evaluación de mapas. No se establecen mínimos de hardware, dado que no se realizaron pruebas específicas para determinarlos.
+
+\subsubsection{Conectividad y acceso a repositorios}
+\label{subsubsec:conectividad}
+
+Se requiere acceso a Internet para obtener el código fuente, descargar dependencias y utilizar Supabase. La Tabla~\ref{tab:servicios_externos} resume los servicios de referencia.
+
+\begin{table}[H]
+	\centering
+	\caption{Servicios externos requeridos}
+	\label{tab:servicios_externos}
+	\begin{tabularx}{\textwidth}{|p{2.8cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Servicio} & \textbf{Dirección} & \textbf{Propósito} \\ \hline
+		GitHub & \url{https://github.com} & Obtención del código fuente. \\ \hline
+		PyPI & \url{https://pypi.org} & Dependencias de Python. \\ \hline
+		npm Registry & \url{https://registry.npmjs.org} & Dependencias del frontend. \\ \hline
+		Supabase & \url{https://supabase.com} & Servicio de autenticación. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Para verificar el acceso a los repositorios sin descargar el código fuente, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	git ls-remote https://github.com/s4bb4k/Rhyzome-Front.git HEAD
+	git ls-remote https://github.com/s4bb4k/Rhyzome-Back.git HEAD
+\end{lstlisting}
+
+Ambos comandos retornaron un identificador de commit asociado a HEAD, confirmando el acceso a los repositorios.
+
+\subsubsection{Puertos de comunicación}
+\label{subsubsec:puertos_comunicacion}
+
+\begin{table}[H]
+	\centering
+	\caption{Puertos de referencia del ambiente local}
+	\label{tab:puertos_comunicacion}
+	\begin{tabularx}{\textwidth}{|p{2.8cm}|p{1.8cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Componente} & \textbf{Puerto} & \textbf{Dirección de referencia} \\ \hline
+		Backend & 5000 & \url{http://localhost:5000} \\ \hline
+		Frontend & 5173 & \url{http://localhost:5173} \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Con los servicios detenidos, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	Test-NetConnection localhost -Port 5173 -WarningAction SilentlyContinue
+	Test-NetConnection localhost -Port 5000 -WarningAction SilentlyContinue
+	Get-NetTCPConnection -LocalPort 5000,5173 -State Listen -ErrorAction SilentlyContinue
+\end{lstlisting}
+
+Las pruebas retornaron \texttt{TcpTestSucceeded: False} para ambos puertos mediante la dirección IPv6 local. La consulta adicional de conexiones en estado Listen no mostró resultados, según la comprobación realizada. Esto indica que no se detectaron servicios escuchando en los puertos consultados en ese momento; no garantiza que permanezcan disponibles ni que puedan asignarse posteriormente.
+
+La Figura~\ref{fig:verificacion_repositorios_puertos} reúne las pruebas de acceso a los repositorios y conectividad local.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{02_verificacion_repositorios_puertos.png}
+	\caption{Verificación de repositorios y conectividad TCP local}
+	\label{fig:verificacion_repositorios_puertos}
+	\fuentepropia
+\end{figure}
+
+\begin{nota}
+	El puerto efectivo del backend se confirmará durante su ejecución. Si se modifican los puertos de referencia, se deben ajustar las configuraciones de comunicación y las URL autorizadas que correspondan.
+\end{nota}
+
+\subsubsection{Disponibilidad de Supabase}
+\label{subsubsec:disponibilidad_supabase}
+
+Se debe disponer de acceso autorizado a un proyecto de Supabase para configurar la autenticación. En el ambiente de referencia se verificó el acceso al panel del proyecto Rhizome, cuya configuración general se presenta en la Tabla~\ref{tab:disponibilidad_supabase}.
+
+\begin{table}[H]
+	\centering
+	\caption{Estado del proyecto de Supabase}
+	\label{tab:disponibilidad_supabase}
+	\begin{tabularx}{\textwidth}{|p{4.5cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Parámetro} & \textbf{Resultado observado} \\ \hline
+		Proyecto & Rhizome \\ \hline
+		Estado & Healthy \\ \hline
+		Región & East US (Ohio), us-east-2 \\ \hline
+		Capacidad de cómputo & Nano \\ \hline
+		URL del proyecto & Disponible en el panel \\ \hline
+		Acceso al panel & Verificado \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+La Figura~\ref{fig:verificacion_supabase} evidencia el estado general del proyecto. La disponibilidad de las claves de API y la configuración de autenticación se comprobarán durante la configuración de Supabase.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{02_verificacion_supabase.png}
+	\caption{Verificación del estado del proyecto en Supabase}
+	\label{fig:verificacion_supabase}
+	\fuentepropia
+\end{figure}
+
+\subsubsection{Consideraciones de seguridad}
+\label{subsubsec:seguridad_configuracion}
+
+\begin{itemize}
+	\item Gestionar la configuración local mediante variables de entorno.
+	\item Excluir del control de versiones los archivos que contengan secretos.
+	\item Mantener las claves administrativas fuera del frontend.
+	\item Utilizar entornos virtuales independientes para el backend.
+	\item Evitar modificaciones innecesarias de las políticas de seguridad.
+\end{itemize}
+
+\begin{advertencia}
+	No publicar contraseñas, tokens de acceso, claves privadas ni credenciales administrativas en capturas, documentos o repositorios.
+\end{advertencia}
+
+\FloatBarrier
+\subsection{Lista de verificación previa}
+\label{subsec:lista_verificacion_previa}
+
+La Tabla~\ref{tab:lista_verificacion_previa} consolida las comprobaciones realizadas en el ambiente de referencia. El instalador deberá repetirlas en su propio entorno.
+
+\begin{table}[H]
+	\centering
+	\caption{Lista de verificación previa a la instalación}
+	\label{tab:lista_verificacion_previa}
+	\begin{tabularx}{\textwidth}{|p{1.3cm}|X|p{2.5cm}|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{ID} & \textbf{Condición de verificación} & \textbf{Estado} \\ \hline
+		RV-01 & Python 3.11 instalado y disponible. & Verificado \\ \hline
+		RV-02 & pip disponible para Python 3.11. & Verificado \\ \hline
+		RV-03 & Node.js instalado y disponible. & Verificado \\ \hline
+		RV-04 & npm instalado y disponible. & Verificado \\ \hline
+		RV-05 & Git instalado y disponible. & Verificado \\ \hline
+		RV-06 & Acceso a los repositorios del proyecto. & Verificado \\ \hline
+		RV-07 & Sin servicios TCP detectados en los puertos de referencia. & Verificado \\ \hline
+		RV-08 & Acceso al panel de Supabase y disponibilidad de la URL del proyecto. & Verificado \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Con estas comprobaciones se concluye la preparación inicial del ambiente de referencia y se puede continuar con la obtención del código fuente. La validación de las credenciales de conexión y el funcionamiento efectivo de los servicios se realizará en las secciones correspondientes.
+
+\FloatBarrier

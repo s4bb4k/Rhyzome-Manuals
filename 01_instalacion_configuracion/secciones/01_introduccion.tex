@@ -1,0 +1,139 @@
+% !TeX root = ../main.tex
+
+% ==========================================
+% 01 - INTRODUCCION
+% ==========================================
+
+\section{Introducción}
+\label{sec:introduccion}
+
+Rhyzome es un prototipo de software orientado a la generación
+procedural de mapas bidimensionales para videojuegos, mediante
+la integración de algoritmos de generación procedural y técnicas
+de aprendizaje automático (\textit{Machine Learning}).
+
+El sistema permite generar mapas correspondientes a cuatro
+tipos de terreno: bosque, desierto, ciudad y mazmorra,
+evaluar sus características estructurales y realizar procesos
+de generación adaptativa según el nivel de complejidad
+solicitado por el usuario.
+
+La solución está conformada por una aplicación frontend
+desarrollada con React y Vite, un servicio backend implementado
+con Python y Flask, y un servicio de autenticación gestionado
+mediante Supabase.
+
+El presente documento describe los procedimientos necesarios
+para instalar, configurar y ejecutar los componentes de
+Rhyzome, facilitando la reproducción de su entorno
+de desarrollo y la verificación de su funcionamiento.
+
+% ==========================================
+% OBJETIVO
+% ==========================================
+
+\subsection{Objetivo}
+\label{subsec:objetivo}
+
+Proporcionar una guía técnica y práctica para la instalación,
+configuración, ejecución y verificación de Rhyzome,
+estableciendo los requisitos, dependencias y procedimientos
+necesarios para reproducir el entorno de desarrollo y
+garantizar la correcta integración de los componentes
+del sistema.
+
+% ==========================================
+% ALCANCE
+% ==========================================
+
+\subsection{Alcance}
+\label{subsec:alcance}
+
+El manual comprende los procedimientos necesarios para
+preparar y configurar el entorno de ejecución de Rhyzome,
+incluyendo las siguientes actividades:
+
+\begin{itemize}
+	
+	\item Identificación de los requisitos de software
+	y del entorno de ejecución.
+	
+	\item Obtención del código fuente desde los
+	repositorios del proyecto.
+	
+	\item Instalación y configuración de las
+	dependencias del backend.
+	
+	\item Instalación y configuración de las
+	dependencias del frontend.
+	
+	\item Configuración de las variables de entorno
+	requeridas por los componentes del sistema.
+	
+	\item Configuración del servicio de autenticación
+	mediante Supabase.
+	
+	\item Ejecución de los componentes en un
+	ambiente de desarrollo local.
+	
+	\item Verificación de la disponibilidad y del
+	funcionamiento integrado del sistema.
+	
+	\item Identificación y solución de problemas
+	frecuentes durante la instalación y configuración.
+	
+\end{itemize}
+
+El documento se concentra en la preparación del entorno
+y la puesta en funcionamiento del sistema. Los procedimientos
+relacionados con el uso de la aplicación, la arquitectura
+interna, el mantenimiento y la evolución del software
+se describen en los manuales complementarios del proyecto:
+
+\begin{itemize}
+	
+	\item \textbf{RHY-MAN-02:} Manual de usuario.
+	
+	\item \textbf{RHY-MAN-03:} Manual técnico
+	y de mantenimiento.
+	
+\end{itemize}
+
+% ==========================================
+% PUBLICO OBJETIVO
+% ==========================================
+
+\subsection{Público objetivo}
+\label{subsec:publico_objetivo}
+
+El presente manual está dirigido a desarrolladores de
+software, personal técnico, investigadores y estudiantes
+interesados en instalar, configurar, evaluar o reproducir
+el entorno de ejecución de Rhyzome.
+
+Se recomienda que el lector cuente con conocimientos
+básicos en las siguientes áreas:
+
+\begin{itemize}
+	
+	\item Manejo de sistemas operativos y terminales
+	de comandos.
+	
+	\item Control de versiones mediante Git y GitHub.
+	
+	\item Instalación y configuración de entornos
+	de ejecución de Python y Node.js.
+	
+	\item Gestión de dependencias de software.
+	
+	\item Configuración de variables de entorno.
+	
+	\item Conceptos básicos de aplicaciones web
+	y servicios REST.
+	
+\end{itemize}
+
+No se requiere experiencia previa en algoritmos de
+generación procedural ni en técnicas de aprendizaje
+automático para realizar los procedimientos de
+instalación descritos en este documento.

@@ -1,0 +1,105 @@
+% ==========================================
+% RHYZOME - COMANDOS REUTILIZABLES
+% ==========================================
+
+% Cuadro informativo
+\newtcolorbox{nota}{
+	colback=RhyzomeLight,
+	colframe=RhyzomePrimary,
+	colbacktitle=RhyzomePrimary,
+	coltitle=white,
+	title=Nota,
+	fonttitle=\bfseries,
+	boxrule=0.5pt,
+	arc=2mm,
+	breakable
+}
+
+% Cuadro de advertencia
+\newtcolorbox{advertencia}{
+	colback=orange!5,
+	colframe=RhyzomeWarning,
+	colbacktitle=RhyzomeWarning,
+	coltitle=white,
+	title=Advertencia,
+	fonttitle=\bfseries,
+	boxrule=0.5pt,
+	arc=2mm,
+	breakable
+}
+
+% Cuadro de recomendacion
+\newtcolorbox{recomendacion}{
+	colback=green!4,
+	colframe=RhyzomePrimary,
+	colbacktitle=RhyzomePrimary,
+	coltitle=white,
+	title=Recomendación,
+	fonttitle=\bfseries,
+	boxrule=0.5pt,
+	arc=2mm,
+	breakable
+}
+
+% Fuente de figuras y tablas
+\newcommand{\fuentepropia}{
+	\par\smallskip
+	{\footnotesize\textit{Fuente: Elaboración propia.}}
+}
+
+% Encabezado de tablas
+\newcommand{\encabezadotabla}{
+	\rowcolor{RhyzomeGray}
+}
+
+% Texto pendiente
+\newcommand{\pendiente}[1]{
+	\textcolor{RhyzomeWarning}{
+		\textbf{Pendiente:} #1
+	}
+}
+
+% Nombre del sistema
+\newcommand{\Rhyzome}{\textbf{Rhyzome}}
+
+% Formato de comandos y archivos
+\newcommand{\codigo}[1]{\texttt{#1}}
+
+% ==========================================
+% CONTROL DOCUMENTAL
+% ==========================================
+
+\newcommand{\controldocumental}{
+	
+	\section*{Control del documento}
+	
+	\begin{table}[H]
+		\centering
+		
+		\begin{tabularx}{\textwidth}{
+				|>{\bfseries}p{4cm}|X|
+			}
+			\hline
+			\encabezadotabla
+			Campo & \textbf{Descripción} \\
+			\hline
+			Proyecto & Rhyzome \\
+			\hline
+			Documento & \NombreManual \\
+			\hline
+			Código & \CodigoManual \\
+			\hline
+			Versión documental & \VersionManual \\
+			\hline
+			Versión del sistema & \VersionSistema \\
+			\hline
+			Autor & \AutorManual \\
+			\hline
+			Fecha & \FechaManual \\
+			\hline
+			Estado & \EstadoManual \\
+			\hline
+		\end{tabularx}
+		
+	\end{table}
+}

@@ -1,0 +1,46 @@
+# ==========================================
+# RHYZOME - MANUALS
+# ==========================================
+
+# Archivos temporales de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Archivos temporales de TeXstudio
+*.tex~
+*.bak
+*.txss
+
+# Directorios de compilacion
+**/build/
+
+# PDF generados durante el desarrollo
+**/main.pdf
+
+# Conservar los entregables finales
+!entregables/*.pdf
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Configuracion de editores
+.vscode/
+.idea/

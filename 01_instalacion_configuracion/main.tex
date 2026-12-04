@@ -1,0 +1,128 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ==========================================
+% RHYZOME - MANUAL DE INSTALACION
+% Y CONFIGURACION
+% ==========================================
+
+% ==========================================
+% METADATOS DEL DOCUMENTO
+% ==========================================
+
+\newcommand{\NombreManual}{Manual de instalación y configuración}
+\newcommand{\NombreManualCorto}{Manual de instalación}
+\newcommand{\CodigoManual}{RHY-MAN-01}
+\newcommand{\VersionManual}{1.0}
+\newcommand{\VersionSistema}{V2}
+\newcommand{\AutorManual}{Christian Andres Morales Mera}
+\newcommand{\FechaManual}{Diciembre de 2026}
+\newcommand{\EstadoManual}{En elaboración}
+
+% ==========================================
+% CONFIGURACION COMPARTIDA
+% ==========================================
+
+\input{../config/preambulo.tex}
+\input{../config/estilos.tex}
+\input{../config/comandos.tex}
+
+% Directorios de imagenes
+
+\graphicspath{
+	{imagenes/}
+	{../recursos/logos/}
+}
+
+% ==========================================
+% INICIO DEL DOCUMENTO
+% ==========================================
+
+\begin{document}
+	
+	% ==========================================
+	% PORTADA
+	% ==========================================
+	
+	\hypersetup{pageanchor=false}
+	
+	\input{../config/portada.tex}
+	
+	\pagenumbering{roman}
+	
+	\hypersetup{pageanchor=true}
+	
+	% ==========================================
+	% CONTROL DOCUMENTAL
+	% ==========================================
+	
+	\controldocumental
+	
+	\section*{Historial de cambios}
+	
+	\begin{table}[H]
+		\centering
+		
+		\begin{tabularx}{\textwidth}{
+				|p{1.5cm}|p{3cm}|X|
+			}
+			\hline
+			\encabezadotabla
+			\textbf{Versión} &
+			\textbf{Fecha} &
+			\textbf{Descripción} \\
+			\hline
+			1.0 &
+			Diciembre de 2026 &
+			Elaboración inicial del documento. \\
+			\hline
+		\end{tabularx}
+		
+	\end{table}
+	
+	\clearpage
+	
+	% ==========================================
+	% TABLA DE CONTENIDO
+	% ==========================================
+	
+	\tableofcontents
+	
+	\clearpage
+	
+	\pagenumbering{arabic}
+	
+	% ==========================================
+	% CONTENIDO DEL MANUAL
+	% ==========================================
+	
+	% 01 - Introduccion
+	\input{secciones/01_introduccion.tex}
+	
+	% 02 - Requisitos previos
+	\input{secciones/02_requisitos_previos.tex}
+	
+	% 03 - Obtencion del codigo fuente
+	\input{secciones/03_codigo_fuente.tex}
+	
+	% 04 - Instalacion y configuracion del backend
+	\input{secciones/04_instalacion_backend.tex}
+	
+	% 05 - Instalacion y configuracion del frontend
+	\input{secciones/05_instalacion_frontend.tex}
+	
+	% 06 - Configuracion de Supabase
+	\input{secciones/06_configuracion_supabase.tex}
+	
+	% 07 - Verificacion de la instalacion
+	\input{secciones/07_verificacion.tex}
+	
+	% 08 - Solucion de problemas frecuentes
+	\input{secciones/08_solucion_problemas.tex}
+	
+	\FloatBarrier
+	
+	% ==========================================
+	% FIN DEL DOCUMENTO
+	% ==========================================
+	
+\end{document}

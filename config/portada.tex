@@ -1,0 +1,109 @@
+% ==========================================
+% RHYZOME - PORTADA GENERAL
+% ==========================================
+
+\begin{titlepage}
+	
+	\thispagestyle{empty}
+	\centering
+	
+	% Configuracion exclusiva de la portada
+	\setlength{\parskip}{0pt}
+	\setlength{\parindent}{0pt}
+	\setstretch{1.0}
+	
+	% Linea superior
+	{\color{RhyzomePrimary}
+		\rule{\textwidth}{3pt}\par
+	}
+	
+	\vspace{0.6cm}
+	
+	{\Large\bfseries
+		Universidad del Valle\par
+	}
+	
+	\vspace{0.3cm}
+	
+	{\normalsize
+		Maestría Virtual en Computación para el
+		Desarrollo de Aplicaciones Inteligentes\par
+	}
+	
+	\vfill
+	
+	% Identidad grafica del proyecto
+	\IfFileExists{../recursos/logos/rhyzome.png}{
+		\includegraphics[
+		width=7cm,
+		height=6cm,
+		keepaspectratio
+		]{../recursos/logos/rhyzome.png}\par
+	}{
+		{\Huge\bfseries\color{RhyzomePrimary} R\par}
+	}
+	
+	\vspace{0.5cm}
+	
+	{\Huge\bfseries
+		\color{RhyzomePrimary}
+		RHYZOME\par
+	}
+	
+	\vspace{0.3cm}
+	
+	{\large
+		Generador procedural de mapas 2D
+		para videojuegos\par
+	}
+	
+	\vspace{0.6cm}
+	
+	{\color{RhyzomeAccent}
+		\rule{0.85\textwidth}{1.5pt}\par
+	}
+	
+	\vspace{0.6cm}
+	
+	{\LARGE\bfseries
+		\NombreManual\par
+	}
+	
+	\vspace{0.4cm}
+	
+	{\large
+		Versión documental \VersionManual\par
+	}
+	
+	\vspace{0.2cm}
+	
+	{\small
+		\CodigoManual\par
+	}
+	
+	\vfill
+	
+	{\large
+		\AutorManual\par
+	}
+	
+	\vspace{0.5cm}
+	
+	{\normalsize
+		Santiago de Cali, Colombia\par
+	}
+	
+	\vspace{0.2cm}
+	
+	{\normalsize
+		2026\par
+	}
+	
+	\vspace{0.6cm}
+	
+	% Linea inferior
+	{\color{RhyzomePrimary}
+		\rule{\textwidth}{3pt}\par
+	}
+	
+\end{titlepage}
