@@ -1,0 +1,136 @@
+% !TeX root = ../main.tex
+\section{Configuración de Supabase}
+\label{sec:configuracion_supabase}
+
+Supabase proporciona el servicio de autenticación utilizado por Rhyzome V2. Para ejecutar la aplicación localmente se requiere acceso a un proyecto configurado y disponer de sus parámetros de conexión. No es necesario crear otro proyecto si se utiliza el servicio existente.
+
+\subsection{Creación y acceso al proyecto}
+
+Ingresar a \url{https://supabase.com/dashboard} e iniciar sesión. Seleccionar el proyecto existente o, para una instalación independiente, seleccionar \textit{New project}, indicar la organización, el nombre, la contraseña de base de datos y la región, y esperar a que finalice el aprovisionamiento. Conservar la contraseña de forma segura.
+
+\begin{table}[H]
+	\centering
+	\caption{Características del proyecto Supabase utilizado}
+	\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Parámetro} & \textbf{Valor observado} \\ \hline
+		Nombre & Rhizome \\ \hline
+		Estado & Healthy \\ \hline
+		Región & East US (Ohio), us-east-2 \\ \hline
+		Instancia & Nano \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.0\textwidth]{06_informacion_proyecto.png}
+	\caption{Panel general del proyecto Supabase}
+	\label{fig:supabase_informacion_proyecto}
+	\fuentepropia
+\end{figure}
+
+\subsection{Obtención de los parámetros de conexión}
+
+Consultar la URL del proyecto en el panel general y acceder a \textit{Project Settings > API Keys}. En el apartado \textit{Publishable key}, copiar la clave pública correspondiente al proyecto. Ambos valores deben pertenecer al mismo proyecto.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{06_clave_publicable.png}
+	\caption{Ubicación de la clave publicable}
+	\label{fig:supabase_clave_publicable}
+	\fuentepropia
+\end{figure}
+
+\begin{advertencia}
+	No utilizar claves de tipo \texttt{sb\_secret\_} ni \texttt{service\_role} en el frontend. La clave publicable no sustituye las políticas de autorización; si se exponen tablas mediante la API, se deben configurar las políticas RLS correspondientes. Los ejemplos del manual utilizan valores ficticios.
+\end{advertencia}
+
+\subsection{Configuración de autenticación}
+
+Acceder a \textit{Authentication > Sign In / Providers}. Para reproducir la configuración actual del prototipo, verificar los siguientes valores y guardar los cambios únicamente si se está configurando un proyecto nuevo.
+
+\begin{table}[H]
+	\centering
+	\caption{Configuración de autenticación de referencia}
+	\begin{tabularx}{\textwidth}{|X|p{4cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{Opción} & \textbf{Estado observado} \\ \hline
+		Allow new users to sign up & Habilitado \\ \hline
+		Allow manual linking & Deshabilitado \\ \hline
+		Allow anonymous sign-ins & Deshabilitado \\ \hline
+		Confirm email & Deshabilitado \\ \hline
+		Email & Habilitado \\ \hline
+		Phone, SAML 2.0 y Web3 Wallet & Deshabilitados \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.0\textwidth]{06_configuracion_autenticacion.png}
+	\caption{Configuración del registro de usuarios}
+	\label{fig:supabase_configuracion_autenticacion}
+	\fuentepropia
+\end{figure}
+
+La confirmación de correo está deshabilitada en el prototipo. Se recomienda evaluar su habilitación para producción, junto con la configuración de entrega de correo y las pruebas del flujo de registro.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.0\textwidth]{06_proveedores_autenticacion.png}
+	\caption{Proveedores de autenticación}
+	\label{fig:supabase_proveedores_autenticacion}
+	\fuentepropia
+\end{figure}
+
+\subsection{Configuración de URL autorizadas}
+
+Acceder a \textit{Authentication > URL Configuration}. Configurar la dirección principal de la aplicación en \textit{Site URL} y agregar las direcciones permitidas en \textit{Redirect URLs}. La configuración observada es la siguiente:
+
+\begin{table}[H]
+	\centering
+	\caption{Direcciones autorizadas de autenticación}
+	\begin{tabularx}{\textwidth}{|p{3cm}|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Tipo} & \textbf{Dirección} \\ \hline
+		Site URL & \url{https://rhyzome-front-lilac.vercel.app/} \\ \hline
+		Redirect URL local & \url{http://localhost:5173/**} \\ \hline
+		Recuperación & \url{https://rhyzome-front-lilac.vercel.app/reset-password} \\ \hline
+		Redirect URL producción & \url{https://rhyzome-front-lilac.vercel.app/**} \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.0\textwidth]{06_configuracion_urls.png}
+	\caption{Configuración de direcciones autorizadas}
+	\label{fig:supabase_configuracion_urls}
+	\fuentepropia
+\end{figure}
+
+En una instalación independiente, sustituir las direcciones de producción por las del despliegue correspondiente. Se recomienda limitar las redirecciones de producción a rutas explícitas y necesarias.
+
+\subsection{Integración con Rhyzome}
+
+Configurar los archivos \texttt{.env} según las subsecciones~\ref{subsec:backend_variables_entorno} y~\ref{subsec:frontend_variables}. La correspondencia de parámetros es:
+
+\begin{table}[H]
+	\centering
+	\caption{Correspondencia de variables de Supabase}
+	\begin{tabularx}{\textwidth}{|p{2.7cm}|X|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Parámetro} & \textbf{Backend} & \textbf{Frontend} \\ \hline
+		URL & \texttt{SUPABASE\_URL} & \texttt{VITE\_SUPABASE\_URL} \\ \hline
+		Clave publicable & \texttt{SUPABASE\_KEY} & \texttt{VITE\_SUPABASE\_ANON\_KEY} \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Reiniciar ambos servidores si se modifican sus variables. La comprobación funcional del registro, inicio de sesión y generación de mapas se realizará en la sección de verificación de la instalación. La revisión del panel no constituye por sí sola una prueba funcional de autenticación.
+\FloatBarrier

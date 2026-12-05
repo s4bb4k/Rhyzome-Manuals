@@ -1,0 +1,215 @@
+% !TeX root = ../main.tex
+\section{Instalación y configuración del backend}
+\label{sec:instalacion_backend}
+
+Una vez obtenido el código fuente de la rama \texttt{master}, se prepara el entorno de ejecución del backend de Rhyzome V2. El procedimiento se verificó en Windows mediante PowerShell, utilizando Python 3.11.9 y una copia independiente del repositorio.
+
+\subsection{Creación del entorno virtual}
+\label{subsec:backend_entorno_virtual}
+
+Ingresar al directorio del backend y crear un entorno virtual para aislar las dependencias del proyecto:
+
+\begin{lstlisting}[style=rhyzome]
+	cd D:\Documents\Maestria\Rhyzome-Instalacion\Rhyzome-Back
+	py -3.11 -m venv .venv
+	.\.venv\Scripts\python.exe --version
+	.\.venv\Scripts\python.exe -m pip --version
+\end{lstlisting}
+
+Se verificó Python 3.11.9 y pip 24.0 dentro de \texttt{.venv}. Se utiliza directamente el intérprete del entorno virtual, sin necesidad de activar scripts de PowerShell ni modificar sus políticas de ejecución.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_entorno_virtual.png}
+	\caption{Creación y comprobación del entorno virtual}
+	\label{fig:backend_entorno_virtual}
+	\fuentepropia
+\end{figure}
+
+\subsection{Instalación de dependencias}
+\label{subsec:backend_dependencias}
+
+Instalar las dependencias declaradas en \texttt{requirements.txt} y comprobar su consistencia:
+
+\begin{lstlisting}[style=rhyzome]
+	.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+	.\.venv\Scripts\python.exe -m pip check
+	.\.venv\Scripts\python.exe -m pip list --not-required
+\end{lstlisting}
+
+La instalación finalizó correctamente. El comando \texttt{pip check} devolvió \texttt{No broken requirements found}, indicando que no se detectaron conflictos entre los requisitos declarados de los paquetes instalados.
+
+\begin{table}[H]
+	\centering
+	\caption{Dependencias principales del backend instaladas}
+	\label{tab:backend_dependencias_instaladas}
+	\begin{tabularx}{\textwidth}{|l|l|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Paquete} & \textbf{Versión} & \textbf{Propósito} \\ \hline
+		Flask & 3.1.3 & Framework de servicios web. \\ \hline
+		Flask-Cors & 6.0.5 & Gestión de orígenes permitidos. \\ \hline
+		joblib & 1.6.0 & Carga de artefactos de aprendizaje automático. \\ \hline
+		pandas & 3.1.2 & Procesamiento de datos. \\ \hline
+		python-dotenv & 1.2.4 & Carga de variables de entorno. \\ \hline
+		scikit-learn & 1.6.1 & Modelos de aprendizaje automático. \\ \hline
+		NumPy & 2.3.5 & Operaciones numéricas. \\ \hline
+		Supabase & 2.34.1 & Cliente de servicios Supabase. \\ \hline
+		Gunicorn & 23.0.0 & Servidor WSGI para despliegue compatible. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Las versiones corresponden a la instalación observada, no a requisitos mínimos adicionales. Las dependencias de desarrollo de \texttt{requirements-dev.txt} no se requieren para este procedimiento. Gunicorn no se utiliza para iniciar el servidor local en Windows.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_verificacion_dependencias.png}
+	\caption{Comprobación de consistencia de las dependencias instaladas}
+	\label{fig:backend_verificacion_dependencias}
+	\fuentepropia
+\end{figure}
+
+\subsection{Configuración de variables de entorno}
+\label{subsec:backend_variables_entorno}
+
+El repositorio proporciona una plantilla \texttt{.env.example}. El archivo \texttt{.env} no se encontraba presente después de la clonación. La implementación de \texttt{supabase\_client.py} utiliza \texttt{load\_dotenv()} y requiere las variables de Supabase para inicializar el cliente.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_plantilla_variables_entorno.png}
+	\caption{Plantilla de configuración con valores de ejemplo}
+	\label{fig:backend_plantilla_env}
+	\fuentepropia
+\end{figure}
+
+Crear el archivo únicamente si no existe y verificar su exclusión del control de versiones:
+
+\begin{lstlisting}[style=rhyzome]
+	if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+	Test-Path .env
+	git check-ignore -v .env
+	notepad .env
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_creacion_archivo_env.png}
+	\caption{Creación del archivo de entorno y comprobación de su exclusión en Git}
+	\label{fig:backend_creacion_env}
+	\fuentepropia
+\end{figure}
+
+La configuración utilizada durante la instalación se representa a continuación mediante valores ficticios para Supabase:
+
+\begin{lstlisting}[style=rhyzome]
+	SUPABASE_URL=https://tu-proyecto.supabase.co
+	SUPABASE_KEY=tu-clave-publicable
+	CORS_ORIGINS=http://localhost:5173
+	HOST=127.0.0.1
+	PORT=5000
+	FLASK_DEBUG=false
+\end{lstlisting}
+
+Sustituir los dos primeros valores por los del proyecto Supabase, cuyo procedimiento de configuración se desarrolla en la sección 6. Utilizar una clave publicable o anónima compatible con el proyecto, no una clave administrativa secreta.
+
+\begin{table}[H]
+	\centering
+	\caption{Variables de configuración del backend}
+	\label{tab:backend_variables_entorno}
+	\begin{tabularx}{\textwidth}{|p{3.5cm}|p{2.4cm}|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Variable} & \textbf{Requerida} & \textbf{Descripción} \\ \hline
+		\texttt{SUPABASE\_URL} & Sí & URL del proyecto Supabase. \\ \hline
+		\texttt{SUPABASE\_KEY} & Sí & Clave publicable o anónima del proyecto. \\ \hline
+		\texttt{APP\_ENV} & No & Ambiente; por defecto \texttt{development}. \\ \hline
+		\texttt{HOST} & No & Dirección de escucha; por defecto 127.0.0.1. \\ \hline
+		\texttt{PORT} & No & Puerto; por defecto 5000. \\ \hline
+		\texttt{FLASK\_DEBUG} & No & Depuración; por defecto \texttt{false}. \\ \hline
+		\texttt{CORS\_ORIGINS} & No & Presente en la plantilla; no consumida por la configuración CORS de \texttt{app.py}. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+La revisión de \texttt{app.py} permitió identificar que los orígenes CORS se establecen directamente según \texttt{APP\_ENV}. En desarrollo se permiten \url{http://localhost:5173} y \url{http://127.0.0.1:5173}. La variable \texttt{APP\_ENV} puede omitirse para utilizar el ambiente predeterminado de desarrollo. No se requirieron cambios al código fuente.
+
+\begin{advertencia}
+	No publicar el archivo \texttt{.env} configurado ni capturas con sus valores reales. Las evidencias de este manual muestran únicamente la plantilla y la comprobación de exclusión del archivo.
+\end{advertencia}
+
+\subsection{Ejecución del backend}
+\label{subsec:backend_ejecucion}
+
+Desde el directorio del backend, iniciar el servicio:
+
+\begin{lstlisting}[style=rhyzome]
+	.\.venv\Scripts\python.exe app.py
+\end{lstlisting}
+
+El servidor Flask inició en \url{http://127.0.0.1:5000}, con el modo de depuración desactivado. Mantener abierta la terminal mientras se utiliza el servicio. Para detenerlo, presionar \texttt{Ctrl+C}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_ejecucion_backend.png}
+	\caption{Inicio del servidor Flask en el ambiente local}
+	\label{fig:backend_ejecucion}
+	\fuentepropia
+\end{figure}
+
+El mensaje de advertencia de Flask indica que se trata de un servidor de desarrollo, no apropiado para producción. Su uso es adecuado para esta instalación local.
+
+\subsection{Verificación del backend}
+\label{subsec:backend_verificacion}
+
+Con Flask en ejecución, abrir otra terminal PowerShell y consultar el endpoint de salud:
+
+\begin{lstlisting}[style=rhyzome]
+	Invoke-RestMethod -Uri "http://127.0.0.1:5000/api/health"
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{04_verificacion_backend_powershell.png}
+	\caption{Verificación del endpoint de salud mediante PowerShell}
+	\label{fig:backend_health_powershell}
+	\fuentepropia
+\end{figure}
+
+Como alternativa, realizar una solicitud GET desde Postman a \url{http://localhost:5000/api/health}. La respuesta obtenida fue:
+
+\begin{lstlisting}[style=rhyzome]
+	{
+		"service": "rhizome-api",
+		"status": "ok"
+	}
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\textwidth]{04_verificacion_backend.png}
+	\caption{Respuesta del endpoint de salud mediante Postman}
+	\label{fig:backend_health_postman}
+	\fuentepropia
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Lista de verificación de la instalación del backend}
+	\label{tab:backend_lista_verificacion}
+	\begin{tabularx}{\textwidth}{|p{1.4cm}|X|p{2.5cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{ID} & \textbf{Condición de verificación} & \textbf{Resultado} \\ \hline
+		IB-01 & Entorno virtual creado con Python 3.11.9. & Verificado \\ \hline
+		IB-02 & Dependencias instaladas y comprobadas con pip. & Verificado \\ \hline
+		IB-03 & Archivo de entorno creado, configurado y excluido de Git. & Verificado \\ \hline
+		IB-04 & Servidor Flask iniciado en el puerto 5000. & Verificado \\ \hline
+		IB-05 & Endpoint de salud responde con estado \texttt{ok}. & Verificado \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Los resultados permiten confirmar la disponibilidad local del backend. El endpoint de salud no comprueba por sí mismo la conectividad efectiva con Supabase, la autenticación ni la generación de mapas. Estas comprobaciones se abordarán durante la verificación integrada de la instalación. A continuación se procede a instalar y configurar el frontend.
+
+\FloatBarrier

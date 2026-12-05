@@ -1,0 +1,119 @@
+% !TeX root = ../main.tex
+\section{Verificación de la instalación}
+\label{sec:verificacion_instalacion}
+
+Una vez instalados y configurados los componentes de Rhyzome V2, se debe comprobar su disponibilidad y funcionamiento integrado en el ambiente local. Esta verificación es funcional y no sustituye el plan de pruebas del informe académico.
+
+\subsection{Verificación de los servicios}
+
+En terminales independientes, iniciar el backend desde su repositorio y el frontend desde el suyo, respectivamente:
+\begin{lstlisting}[style=rhyzome]
+	.\.venv\Scripts\python.exe app.py
+\end{lstlisting}
+\begin{lstlisting}[style=rhyzome]
+	npm.cmd run dev
+\end{lstlisting}
+En una tercera terminal, ejecutar cada comando por separado:
+\begin{lstlisting}[style=rhyzome]
+	Test-NetConnection 127.0.0.1 -Port 5000 -InformationLevel Quiet
+	Test-NetConnection localhost -Port 5173 -InformationLevel Quiet
+	Invoke-RestMethod -Uri "http://127.0.0.1:5000/api/health"
+\end{lstlisting}
+Los dos primeros comandos deben retornar \texttt{True}; el último debe mostrar el servicio \texttt{rhizome-api} con estado \texttt{ok}.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_verificacion_servicios.png}
+	\caption{Verificación de disponibilidad de los servicios locales}
+	\label{fig:07_servicios}
+	\fuentepropia
+\end{figure}
+
+\subsection{Verificación del acceso a la aplicación}
+Ingresar a \url{http://localhost:5173/} e iniciar sesión con una cuenta válida del proyecto Supabase configurado. Si no se dispone de una cuenta, utilizar la opción de registro. El resultado esperado es el acceso al Dashboard, como se observa en la Figura~\ref{fig:07_dashboard}. La evidencia obtenida acredita el acceso al Dashboard, no el registro de una cuenta nueva.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_autenticacion_exitosa.png}
+	\caption{Acceso al Dashboard en el ambiente local}
+	\label{fig:07_dashboard}
+	\fuentepropia
+\end{figure}
+
+\subsection{Verificación de la generación de mapas}
+Seleccionar el terreno Desierto, dimensiones de 50 por 35, semilla 539989, complejidad media y escala de visualización de 16 px. Presionar Generar mapa y comprobar la visualización del escenario y su leyenda. Repetir el procedimiento seleccionando Mazmorra. El sistema recomienda el algoritmo correspondiente a cada terreno.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_generacion_desierto.png}
+	\caption{Mapa de desierto generado en el ambiente local}
+	\label{fig:07_desierto}
+	\fuentepropia
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_generacion_mazmorra.png}
+	\caption{Mapa de mazmorra generado en el ambiente local}
+	\label{fig:07_mazmorra}
+	\fuentepropia
+\end{figure}
+\FloatBarrier
+
+\subsection{Verificación de métricas y clasificación de complejidad}
+Después de cada generación, seleccionar la pestaña Métricas y comprobar que se presentan los indicadores disponibles y el resumen de clasificación mediante aprendizaje automático.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_metricas_desierto.png}
+	\caption{Métricas y clasificación del mapa de desierto}
+	\label{fig:07_metricas_desierto}
+	\fuentepropia
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{07_metricas_mazmorra.png}
+	\caption{Métricas y clasificación del mapa de mazmorra}
+	\label{fig:07_metricas_mazmorra}
+	\fuentepropia
+\end{figure}
+\begin{table}[H]
+	\centering
+	\caption{Resultados observados durante la verificación funcional}
+	\label{tab:07_metricas}
+	\begin{tabularx}{\textwidth}{|X|p{3.1cm}|p{3.1cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{Indicador} & \textbf{Desierto} & \textbf{Mazmorra} \\
+		\hline
+		Algoritmo & Perlin Noise & Autómatas celulares \\ \hline
+		Complejidad predicha & Medio & Medio \\ \hline
+		Confianza mostrada & 100\% & 100\% \\ \hline
+		Accesibilidad & 87,0\% & 59,4\% \\ \hline
+		Densidad de obstáculos & 13,0\% & 40,6\% \\ \hline
+		Mayor región conectada & 99,9\% & 100\% \\ \hline
+		Regiones conectadas & 2 & 1 \\ \hline
+		Densidad de objetos & 11,8\% & 41,8\% \\ \hline
+		Solapamientos inválidos & 0 & 0 \\ \hline
+		Tiempo de generación (ms) & 6410,36 & 1362,81 \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+Los valores corresponden a ejecuciones particulares. La confianza mostrada no equivale a la precisión global del modelo. Los indicadores de conectividad, densidad de bordes, variación local y relación perímetro/área aparecen sin valor en ambas capturas; no deben interpretarse como cero ni se ha determinado aquí la causa de su ausencia.
+
+\subsection{Resultados de la verificación}
+\begin{table}[H]
+	\centering
+	\caption{Lista de comprobaciones de la instalación}
+	\label{tab:07_verificacion}
+	\begin{tabularx}{\textwidth}{|p{1.5cm}|X|p{2cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{Código} & \textbf{Comprobación} & \textbf{Estado} \\ \hline
+		VI-01 & Disponibilidad del backend y respuesta de salud & Cumple \\ \hline
+		VI-02 & Disponibilidad del frontend & Cumple \\ \hline
+		VI-03 & Acceso al Dashboard & Cumple \\ \hline
+		VI-04 & Generación mediante Perlin Noise & Cumple \\ \hline
+		VI-05 & Generación mediante autómatas celulares & Cumple \\ \hline
+		VI-06 & Visualización de métricas disponibles & Cumple \\ \hline
+		VI-07 & Visualización de la clasificación de complejidad & Cumple \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+Las siete comprobaciones definidas se completaron satisfactoriamente. Se considera verificada la instalación para el alcance funcional descrito, sin extender esta conclusión a pruebas exhaustivas de autenticación, rendimiento o disponibilidad de todos los indicadores.
+\FloatBarrier

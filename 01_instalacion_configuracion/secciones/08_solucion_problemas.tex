@@ -1,0 +1,113 @@
+% !TeX root = ../main.tex
+\section{Solución de problemas frecuentes}
+\label{sec:solucion_problemas}
+
+Esta sección presenta procedimientos de diagnóstico y solución para los inconvenientes que pueden surgir durante la instalación y ejecución local de Rhyzome. Se incluyen situaciones observadas durante la instalación y recomendaciones preventivas.
+
+\subsection{Problemas con Python y el entorno virtual}
+
+Si PowerShell no reconoce el comando \texttt{python}, verificar las versiones disponibles mediante el lanzador de Python:
+
+\begin{lstlisting}[style=rhyzome]
+	py -0p
+	py -3.11 --version
+\end{lstlisting}
+
+Desde el directorio del backend, crear el entorno virtual si todavía no existe e instalar las dependencias:
+
+\begin{lstlisting}[style=rhyzome]
+	py -3.11 -m venv .venv
+	.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+	.\.venv\Scripts\python.exe -m pip check
+\end{lstlisting}
+
+El resultado esperado de la última comprobación es \texttt{No broken requirements found}. El uso directo del intérprete del entorno virtual evita depender de su activación en PowerShell.
+
+\subsection{Problemas con Node.js y npm}
+
+Si PowerShell impide ejecutar el archivo \texttt{npm.ps1}, utilizar \texttt{npm.cmd} desde el directorio del frontend, sin modificar las políticas de ejecución del sistema.
+
+\begin{lstlisting}[style=rhyzome]
+	node --version
+	npm.cmd --version
+	npm.cmd ci
+	npm.cmd run dev
+\end{lstlisting}
+
+Durante la instalación de referencia se reportaron diez vulnerabilidades (siete moderadas y tres críticas) en la auditoría general. La auditoría que excluyó las dependencias de desarrollo no reportó vulnerabilidades en ese momento.
+
+\begin{lstlisting}[style=rhyzome]
+	npm.cmd audit
+	npm.cmd audit --omit=dev
+\end{lstlisting}
+
+\begin{advertencia}
+	No ejecutar actualizaciones forzadas mediante \texttt{npm audit fix --force} sin revisar su impacto y repetir las pruebas del sistema. Una auditoría sin hallazgos no garantiza la ausencia de riesgos.
+\end{advertencia}
+
+\subsection{Problemas de configuración y autenticación}
+
+Verificar la existencia del archivo \texttt{.env} en cada repositorio:
+
+\begin{lstlisting}[style=rhyzome]
+	Test-Path .env
+\end{lstlisting}
+
+Si el archivo no existe, crear una copia de la plantilla y completar los valores correspondientes al ambiente local:
+
+\begin{lstlisting}[style=rhyzome]
+	Copy-Item .env.example .env
+	notepad .env
+\end{lstlisting}
+
+No sobrescribir un archivo de configuración existente. Comprobar que las variables \texttt{SUPABASE\_URL} y \texttt{SUPABASE\_KEY} del backend correspondan al mismo proyecto que \texttt{VITE\_SUPABASE\_URL} y \texttt{VITE\_SUPABASE\_ANON\_KEY} del frontend. Utilizar la clave publicable y no una clave secreta. Revisar también el proveedor Email y las URL autorizadas en Supabase.
+
+Después de modificar las variables, reiniciar los servicios correspondientes.
+
+\subsection{Problemas de disponibilidad y comunicación}
+
+Comprobar los puertos locales y la respuesta del backend:
+
+\begin{lstlisting}[style=rhyzome]
+	Test-NetConnection 127.0.0.1 -Port 5000 -InformationLevel Quiet
+	Test-NetConnection localhost -Port 5173 -InformationLevel Quiet
+	Invoke-RestMethod -Uri "http://127.0.0.1:5000/api/health"
+\end{lstlisting}
+
+Si existe un conflicto de puertos, identificar el proceso responsable antes de detenerlo:
+
+\begin{lstlisting}[style=rhyzome]
+	Get-NetTCPConnection -LocalPort 5000,5173 -State Listen -ErrorAction SilentlyContinue
+\end{lstlisting}
+
+Verificar que \texttt{VITE\_API\_BASE\_URL} apunte a \url{http://localhost:5000} y que el backend se ejecute en ambiente de desarrollo. La configuración CORS de la versión instalada se define en \texttt{app.py} según \texttt{APP\_ENV}; modificar únicamente \texttt{CORS\_ORIGINS} no cambia los orígenes establecidos por dicho código.
+
+\subsection{Resumen de diagnóstico}
+
+\begin{table}[H]
+	\centering
+	\caption{Diagnóstico de problemas frecuentes de instalación}
+	\label{tab:diagnostico_instalacion}
+	\begin{tabularx}{\textwidth}{|X|X|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Síntoma} & \textbf{Posible causa} & \textbf{Acción recomendada} \\ \hline
+		Python no reconocido & Intérprete no disponible en PATH & Utilizar el lanzador py y Python 3.11. \\ \hline
+		npm bloqueado & Política de ejecución de PowerShell & Utilizar npm.cmd. \\ \hline
+		Error de importación & Dependencias faltantes & Revisar el entorno virtual y ejecutar pip check. \\ \hline
+		Error de autenticación & Configuración de Supabase incorrecta & Revisar variables, proveedor Email y URL autorizadas. \\ \hline
+		Servicio no disponible & Proceso detenido o puerto incorrecto & Revisar terminales, puertos y endpoint de salud. \\ \hline
+		Error al generar mapas & Fallo de comunicación o del servicio de generación & Revisar la URL de la API, CORS y los mensajes del backend. \\ \hline
+		Indicadores sin valor & Métricas no disponibles en la respuesta visualizada & Revisar la respuesta de la API antes de atribuirlo a un fallo de instalación. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Si el inconveniente persiste, consultar los archivos README de los repositorios y registrar la versión del sistema, los pasos ejecutados y el mensaje de error, sin incluir contraseñas, tokens ni claves privadas.
+
+\subsection{Finalización de la instalación}
+
+La instalación se considera funcional cuando los servicios locales están disponibles, se puede acceder al Dashboard y se generan mapas mediante los algoritmos Perlin Noise y autómatas celulares, con visualización de las métricas disponibles y de la clasificación de complejidad. Estas comprobaciones corresponden al alcance de la verificación descrita en la sección anterior y no sustituyen las pruebas exhaustivas del sistema.
+
+Para detener los servicios locales, presionar \texttt{Ctrl+C} en las terminales del backend y del frontend. Para continuar con el uso del sistema, consultar el Manual de usuario (RHY-MAN-02); para actividades de despliegue y mantenimiento, consultar el Manual técnico y de mantenimiento (RHY-MAN-03).
+\FloatBarrier

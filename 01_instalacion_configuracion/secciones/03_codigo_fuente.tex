@@ -1,0 +1,221 @@
+% !TeX root = ../main.tex
+\section{Obtención del código fuente}
+\label{sec:codigo_fuente}
+
+Una vez verificados los requisitos previos, se procede a obtener el código fuente de Rhyzome V2. El procedimiento utiliza Git y PowerShell para preparar una copia local independiente de los componentes del sistema, antes de instalar sus dependencias.
+
+\subsection{Repositorios del sistema}
+\label{subsec:repositorios_sistema}
+
+Para ejecutar el sistema se requieren los repositorios indicados en el Cuadro~\ref{tab:repositorios_instalacion}. El acceso a estos repositorios fue comprobado en la sección anterior.
+
+\begin{table}[H]
+	\centering
+	\caption{Repositorios requeridos para la instalación}
+	\label{tab:repositorios_instalacion}
+	\begin{tabularx}{\textwidth}{|p{3cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Repositorio} & \textbf{Dirección y propósito} \\ \hline
+		Rhyzome-Back & \url{https://github.com/s4bb4k/Rhyzome-Back.git}\par Servicios de generación procedural, evaluación y aprendizaje automático. \\ \hline
+		Rhyzome-Front & \url{https://github.com/s4bb4k/Rhyzome-Front.git}\par Interfaz web y comunicación con los servicios del sistema. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Los repositorios de documentación académica y manuales no son necesarios para ejecutar la aplicación.
+
+\subsection{Preparación del directorio de trabajo}
+\label{subsec:directorio_trabajo}
+
+Crear un directorio independiente para la instalación. En el ambiente de referencia se utilizó la ruta \path{D:\Documents\Maestria\Rhyzome-Instalacion}. El instalador puede seleccionar otra ubicación con permisos de escritura.
+
+\begin{lstlisting}[style=rhyzome]
+	cd D:\Documents\Maestria
+	New-Item -ItemType Directory -Path Rhyzome-Instalacion -Force
+	cd .\Rhyzome-Instalacion
+	Get-Location
+\end{lstlisting}
+
+Se recomienda utilizar un directorio sin copias previas de los repositorios para evitar conflictos durante la clonación.
+
+\subsection{Clonación de los repositorios}
+\label{subsec:clonacion_repositorios}
+
+\subsubsection{Clonación del backend}
+\label{subsubsec:clonacion_backend}
+
+Desde el directorio de instalación, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	git clone https://github.com/s4bb4k/Rhyzome-Back.git
+	cd .\Rhyzome-Back
+	git remote -v
+	git branch --show-current
+\end{lstlisting}
+
+La clonación realizada en el ambiente de referencia obtuvo inicialmente la rama \texttt{develop}, predeterminada en el repositorio, como se observa en la Figura~\ref{fig:clonacion_backend}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{03_clonacion_backend.png}
+	\caption{Clonación inicial del repositorio backend}
+	\label{fig:clonacion_backend}
+	\fuentepropia
+\end{figure}
+
+Para identificar las ramas disponibles y seleccionar la rama de referencia del manual, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	git branch -a
+	git log -1 --oneline origin/develop
+	git log -1 --oneline origin/master
+	git switch master
+\end{lstlisting}
+
+Se identificaron las ramas \texttt{develop}, \texttt{release} y \texttt{master}. Se seleccionó \texttt{master}, cuyo commit de referencia corresponde a la integración de la rama \texttt{release} mediante el pull request 29.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{03_seleccion_rama_backend.png}
+	\caption{Identificación y selección de la rama del backend}
+	\label{fig:seleccion_rama_backend}
+	\fuentepropia
+\end{figure}
+
+Como alternativa, en una instalación nueva se puede seleccionar directamente la rama mediante \texttt{git clone --branch master} seguido de la URL del repositorio, sin realizar el cambio posterior.
+
+Después de seleccionar la rama, comprobar su estado y los archivos disponibles:
+
+\begin{lstlisting}[style=rhyzome]
+	git branch --show-current
+	git rev-parse HEAD
+	git status
+	Get-ChildItem -Name
+\end{lstlisting}
+
+La Figura~\ref{fig:verificacion_backend} confirma la rama seleccionada, la sincronización con el remoto y la ausencia de cambios pendientes. Se identificaron \texttt{app.py}, \texttt{requirements.txt}, \texttt{requirements-dev.txt} y \texttt{.env.example}, entre otros archivos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth,keepaspectratio]{03_verificacion_backend.png}
+	\caption{Verificación del código fuente del backend en master}
+	\label{fig:verificacion_backend}
+	\fuentepropia
+\end{figure}
+
+\subsubsection{Clonación del frontend}
+\label{subsubsec:clonacion_frontend}
+
+Regresar al directorio de instalación y obtener el frontend seleccionando la rama \texttt{master}:
+
+\begin{lstlisting}[style=rhyzome]
+	cd ..
+	git clone --branch master https://github.com/s4bb4k/Rhyzome-Front.git
+	cd .\Rhyzome-Front
+	git remote -v
+	git branch --show-current
+	git rev-parse HEAD
+	git status
+	Get-ChildItem -Name
+\end{lstlisting}
+
+La Figura~\ref{fig:verificacion_frontend} evidencia la disponibilidad de una copia local del frontend en \texttt{master}, sincronizada con el remoto y sin cambios pendientes. Se identificaron \texttt{package.json}, \texttt{package-lock.json}, \texttt{.env.example} y \texttt{vite.config.js}. La captura corresponde a la verificación posterior, no a la ejecución del comando de clonación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth,keepaspectratio]{03_verificacion_frontend.png}
+	\caption{Verificación del código fuente del frontend en master}
+	\label{fig:verificacion_frontend}
+	\fuentepropia
+\end{figure}
+
+Se observó además la presencia de un archivo \texttt{.env}. Para comprobar si está bajo control de versiones, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	git ls-files -- .env
+	git check-ignore -v .env
+\end{lstlisting}
+
+El primer comando retornó \texttt{.env}, confirmando que el archivo está versionado, como muestra la Figura~\ref{fig:revision_env_frontend}. No se inspeccionaron sus valores ni se modificó el repositorio durante esta comprobación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.82\textwidth,height=0.58\textheight,keepaspectratio]{03_revision_env_frontend.png}
+	\caption{Comprobación del seguimiento del archivo de entorno del frontend}
+	\label{fig:revision_env_frontend}
+	\fuentepropia
+\end{figure}
+
+\begin{advertencia}
+	La presencia de un archivo de entorno versionado no demuestra por sí sola una exposición de secretos. Se debe revisar su configuración antes de ejecutar el frontend y evitar publicar claves privadas o administrativas. Esta revisión se abordará en la sección de instalación y configuración del frontend.
+\end{advertencia}
+
+\subsection{Verificación del código fuente}
+\label{subsec:verificacion_codigo_fuente}
+
+El Cuadro~\ref{tab:versiones_codigo_fuente} registra las revisiones utilizadas en el ambiente de referencia. Los commits permiten identificar el código obtenido aunque las ramas remotas evolucionen posteriormente.
+
+\begin{table}[H]
+	\centering
+	\caption{Versiones de referencia del código fuente}
+	\label{tab:versiones_codigo_fuente}
+	\begin{tabularx}{\textwidth}{|p{2.5cm}|p{2cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Componente} & \textbf{Rama} & \textbf{Commit} \\ \hline
+		Backend & master & \texttt{b1020f51a087b10463052140}\allowbreak\texttt{bfcfb6ac6a2ec51e} \\ \hline
+		Frontend & master & \texttt{c85434e7211fa0a6d7a6c8c2}\allowbreak\texttt{a8d99c51e5df1447} \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Si se requiere reproducir exactamente estas revisiones, se puede ejecutar \texttt{git switch --detach} seguido del identificador completo correspondiente, desde cada repositorio y con el directorio de trabajo limpio. Esto deja el repositorio en un commit específico, sin una rama activa.
+
+Desde el directorio del frontend, regresar al directorio de instalación y verificar la estructura:
+
+\begin{lstlisting}[style=rhyzome]
+	cd ..
+	Get-Location
+	Get-ChildItem -Directory -Name
+\end{lstlisting}
+
+La estructura esperada es:
+
+\begin{lstlisting}[style=rhyzome]
+	Rhyzome-Instalacion/
+	Rhyzome-Back/
+	Rhyzome-Front/
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth,keepaspectratio]{03_estructura_codigo_fuente.png}
+	\caption{Verificación del directorio de instalación y sus componentes}
+	\label{fig:estructura_codigo_fuente}
+	\fuentepropia
+\end{figure}
+
+El Cuadro~\ref{tab:verificacion_codigo_fuente} consolida las comprobaciones realizadas.
+
+\begin{table}[H]
+	\centering
+	\caption{Lista de verificación del código fuente}
+	\label{tab:verificacion_codigo_fuente}
+	\begin{tabularx}{\textwidth}{|p{1.4cm}|X|p{2.5cm}|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{ID} & \textbf{Condición de verificación} & \textbf{Estado} \\ \hline
+		CF-01 & Directorio de instalación disponible. & Verificado \\ \hline
+		CF-02 & Repositorio backend clonado. & Verificado \\ \hline
+		CF-03 & Copia local del frontend disponible. & Verificado \\ \hline
+		CF-04 & Ramas, commits y sincronización identificados. & Verificado \\ \hline
+		CF-05 & Archivos de dependencias y plantillas de entorno disponibles. & Verificado \\ \hline
+		CF-06 & Ambos repositorios presentes en el directorio de instalación. & Verificado \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Con estas comprobaciones se concluye la obtención del código fuente. La disponibilidad de los archivos no implica que las dependencias estén instaladas ni que los servicios funcionen correctamente. Estos aspectos se verificarán en las siguientes secciones, comenzando por la instalación y configuración del backend.
+
+\FloatBarrier

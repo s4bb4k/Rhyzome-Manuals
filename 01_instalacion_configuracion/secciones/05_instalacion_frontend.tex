@@ -1,0 +1,197 @@
+% !TeX root = ../main.tex
+\section{Instalación y configuración del frontend}
+\label{sec:instalacion_frontend}
+
+Una vez instalado el backend, se prepara la aplicación web de Rhyzome V2 a partir del código fuente de la rama \texttt{master}. El procedimiento se verificó en Windows mediante PowerShell, manteniendo el backend local en ejecución.
+
+\subsection{Preparación del entorno}
+\label{subsec:frontend_entorno}
+
+Ingresar al directorio del frontend y comprobar las herramientas y el archivo de bloqueo de dependencias:
+
+\begin{lstlisting}[style=rhyzome]
+	cd D:\Documents\Maestria\Rhyzome-Instalacion\Rhyzome-Front
+	node --version
+	npm.cmd --version
+	Test-Path package-lock.json
+	Test-Path node_modules
+\end{lstlisting}
+
+Se verificó Node.js 24.22.0, npm 11.19.1, la existencia de \texttt{package-lock.json} y la ausencia inicial de \texttt{node\_modules}. Se utiliza \texttt{npm.cmd} para evitar las restricciones de ejecución de scripts de PowerShell.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_verificacion_entorno_frontend.png}
+	\caption{Verificación del entorno de instalación del frontend}
+	\label{fig:frontend_entorno}
+	\fuentepropia
+\end{figure}
+
+\subsection{Instalación de dependencias}
+\label{subsec:frontend_dependencias}
+
+Instalar las dependencias a partir del archivo de bloqueo y verificar los paquetes directos:
+
+\begin{lstlisting}[style=rhyzome]
+	npm.cmd ci
+	npm.cmd ls --depth=0
+	Test-Path node_modules
+\end{lstlisting}
+
+El comando \texttt{npm ci} utiliza las versiones registradas en el archivo de bloqueo. La instalación agregó 318 paquetes y auditó 325 en 15 segundos. Se comprobó la existencia del directorio de dependencias.
+
+\begin{table}[H]
+	\centering
+	\caption{Dependencias principales del frontend instaladas}
+	\label{tab:frontend_dependencias}
+	\begin{tabularx}{\textwidth}{|l|l|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Paquete} & \textbf{Versión} & \textbf{Propósito} \\ \hline
+		React y React DOM & 19.3.1 & Construcción y renderización de interfaces. \\ \hline
+		Vite & 8.3.8 & Desarrollo y compilación. \\ \hline
+		Supabase JS & 2.119.0 & Integración con Supabase. \\ \hline
+		React Router DOM & 7.18.5 & Navegación. \\ \hline
+		Tailwind CSS & 4.3.5 & Estilos visuales. \\ \hline
+		Lucide React & 1.72.0 & Iconografía. \\ \hline
+		Sonner & 2.0.8 & Notificaciones. \\ \hline
+		Vitest & 3.2.7 & Pruebas automatizadas. \\ \hline
+		ESLint & 10.14.0 & Análisis estático. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_instalacion_dependencias_frontend.png}
+	\caption{Instalación y comprobación de dependencias del frontend}
+	\label{fig:frontend_dependencias}
+	\fuentepropia
+\end{figure}
+
+La auditoría inicial reportó siete vulnerabilidades moderadas y tres críticas. Para distinguir los hallazgos del árbol de producción se ejecutó:
+
+\begin{lstlisting}[style=rhyzome]
+	npm.cmd audit --omit=dev
+\end{lstlisting}
+
+El resultado fue \texttt{found 0 vulnerabilities}. Este resultado se limita al alcance y momento de la auditoría; no garantiza la ausencia de otros riesgos. También se observaron avisos de obsolescencia de paquetes y de autorización del script de instalación de esbuild. No se ejecutó \texttt{npm audit fix} para conservar las versiones de la instalación. Los hallazgos requieren revisión de mantenimiento, especialmente las vulnerabilidades críticas.
+
+\subsection{Configuración de variables de entorno}
+\label{subsec:frontend_variables}
+
+La plantilla \texttt{.env.example} contiene cuatro variables, cuyo uso se comprobó en el código fuente. Para consultar sus nombres sin mostrar valores y verificar la existencia del archivo local, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	Get-Content .env.example | Where-Object { $_ -match '^\w+=' } | ForEach-Object { ($_ -split '=', 2)[0] }
+	Test-Path .env
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_auditoria_variables_entorno.png}
+	\caption{Auditoría de producción e identificación de variables de entorno}
+	\label{fig:frontend_auditoria_env}
+	\fuentepropia
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Variables de entorno del frontend}
+	\label{tab:frontend_variables}
+	\begin{tabularx}{\textwidth}{|p{5.2cm}|X|p{2cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{Variable} & \textbf{Propósito} & \textbf{Condición} \\ \hline
+		\texttt{VITE\_API\_BASE\_URL} & Dirección base del backend. & Configurar \\ \hline
+		\texttt{VITE\_API\_V2\_ENDPOINT} & Ruta de generación adaptativa V2. & Opcional \\ \hline
+		\texttt{VITE\_SUPABASE\_URL} & Dirección del proyecto Supabase. & Configurar \\ \hline
+		\texttt{VITE\_SUPABASE\_ANON\_KEY} & Clave pública de Supabase. & Configurar \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+La ruta predeterminada de generación adaptativa es \url{/api/v2/maps/generate-adaptive}, definida en \texttt{src/services/mapsApi.js}. La dirección base se utiliza en \texttt{src/services/api.js} y las variables de Supabase en \texttt{src/lib/supabase.js}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_verificacion_variables_codigo.png}
+	\caption{Identificación de las variables utilizadas en el código fuente}
+	\label{fig:frontend_variables_codigo}
+	\fuentepropia
+\end{figure}
+
+En la instalación verificada el archivo \texttt{.env} ya existía. Si no existe en otra instalación, copiar la plantilla mediante \texttt{Copy-Item .env.example .env}. Abrir el archivo con:
+
+\begin{lstlisting}[style=rhyzome]
+	notepad .env
+\end{lstlisting}
+
+La configuración local utilizada se representa a continuación con valores ficticios de Supabase:
+
+\begin{lstlisting}[style=rhyzome]
+	# Backend de produccion
+	#VITE_API_BASE_URL=https://rhyzome-back.onrender.com
+	VITE_API_BASE_URL=http://localhost:5000
+	VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
+	VITE_SUPABASE_ANON_KEY=tu-clave-publicable
+\end{lstlisting}
+
+Sustituir los valores de ejemplo por los del proyecto Supabase configurado para el sistema. La obtención de estos valores se describe en la sección de configuración de Supabase. No es necesario declarar el endpoint V2 si se utiliza su valor predeterminado.
+
+\begin{advertencia}
+	Las variables con prefijo \texttt{VITE\_} pueden quedar expuestas al navegador. Utilizar únicamente claves públicas de Supabase, nunca claves administrativas ni secretos. En la revisión del repositorio se identificó que \texttt{.env} está versionado; evitar confirmar cambios locales de configuración y revisar esta práctica durante el mantenimiento. No se incluyen capturas con valores reales.
+\end{advertencia}
+
+\subsection{Ejecución del frontend}
+\label{subsec:frontend_ejecucion}
+
+Mantener el backend en ejecución y, desde una terminal independiente ubicada en el directorio del frontend, ejecutar:
+
+\begin{lstlisting}[style=rhyzome]
+	npm.cmd run dev
+\end{lstlisting}
+
+Vite 8.3.8 inició en 378 ms y anunció la dirección \url{http://localhost:5173/}. Se observó una advertencia sobre la configuración simultánea de esbuild y Oxc; Vite indicó que utilizaría las opciones de Oxc. La advertencia no impidió el inicio del servidor. No se modificó la configuración para este procedimiento.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_ejecucion_frontend.png}
+	\caption{Inicio del servidor de desarrollo Vite}
+	\label{fig:frontend_ejecucion}
+	\fuentepropia
+\end{figure}
+
+\subsection{Verificación del frontend}
+\label{subsec:frontend_verificacion}
+
+Abrir \url{http://localhost:5173/} en el navegador. Se verificó la visualización de la pantalla de inicio de sesión de Rhyzome, incluyendo los campos de correo electrónico y contraseña y las opciones de registro y recuperación de contraseña.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{05_visualizacion_frontend.png}
+	\caption{Pantalla de inicio de sesión en el ambiente local}
+	\label{fig:frontend_visualizacion}
+	\fuentepropia
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Lista de verificación de la instalación del frontend}
+	\label{tab:frontend_lista_verificacion}
+	\begin{tabularx}{\textwidth}{|p{1.4cm}|X|p{2.5cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{ID} & \textbf{Condición de verificación} & \textbf{Resultado} \\ \hline
+		IF-01 & Node.js, npm y archivo de bloqueo disponibles. & Verificado \\ \hline
+		IF-02 & Dependencias instaladas y reconocidas por npm. & Verificado \\ \hline
+		IF-03 & Variables de entorno identificadas y configuradas. & Verificado \\ \hline
+		IF-04 & Servidor Vite iniciado en el puerto 5173. & Verificado \\ \hline
+		IF-05 & Pantalla de inicio de sesión visible en el navegador. & Verificado \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+La visualización de la interfaz confirma la disponibilidad local del frontend, pero no demuestra por sí sola la autenticación ni la comunicación efectiva con el backend. Estas comprobaciones se realizarán en la verificación integrada de la instalación. Para detener el servidor de desarrollo, utilizar \texttt{Ctrl+C} en su terminal.
+
+\FloatBarrier
