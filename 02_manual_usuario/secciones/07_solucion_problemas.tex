@@ -1,0 +1,341 @@
+% !TeX root = ../main.tex
+
+\section{Solución de problemas frecuentes}
+\label{sec:solucion_problemas}
+
+Esta sección presenta situaciones que pueden ocurrir
+durante el uso de Rhyzome, sus posibles causas y las
+acciones recomendadas para solucionarlas.
+
+Las recomendaciones están orientadas al usuario final
+y no requieren conocimientos técnicos de programación
+ni de administración de los servicios de la aplicación.
+
+\subsection{Problemas de acceso y autenticación}
+
+El Cuadro~\ref{tab:usuario_problemas_acceso} presenta
+situaciones relacionadas con el acceso a la aplicación,
+el inicio de sesión y la recuperación de contraseña.
+
+\begin{table}[H]
+	\centering
+	\caption{Problemas frecuentes de acceso y autenticación}
+	\label{tab:usuario_problemas_acceso}
+	\small
+	\begin{tabularx}{\linewidth}{
+			|p{3.2cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Solución recomendada} \\
+		\hline
+		La aplicación no carga &
+		Problemas de conexión a Internet o
+		indisponibilidad temporal del servicio. &
+		Verificar la conexión a Internet, actualizar
+		la página e intentar nuevamente. \\
+		\hline
+		No es posible iniciar sesión &
+		Correo electrónico o contraseña incorrectos. &
+		Verificar las credenciales ingresadas e
+		intentar nuevamente. \\
+		\hline
+		No es posible registrar una cuenta &
+		Datos incorrectos, correo registrado
+		previamente o contraseña que no cumple
+		los requisitos. &
+		Revisar los datos ingresados y los mensajes
+		de validación presentados por la aplicación. \\
+		\hline
+		Contraseña olvidada &
+		El usuario no recuerda sus credenciales
+		de acceso. &
+		Utilizar la opción de recuperación de
+		contraseña disponible en el inicio de sesión. \\
+		\hline
+		No llega el correo de recuperación &
+		Dirección incorrecta, retraso en la entrega
+		o mensaje clasificado como correo no deseado. &
+		Verificar la dirección ingresada y revisar
+		la carpeta de correo no deseado. \\
+		\hline
+		La sesión se ha cerrado &
+		Sesión expirada o invalidada. &
+		Iniciar sesión nuevamente. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsection{Problemas durante la generación de mapas}
+
+Durante la generación de escenarios pueden presentarse
+situaciones relacionadas con los parámetros seleccionados,
+los tiempos de procesamiento o la disponibilidad del
+servicio de generación.
+
+El Cuadro~\ref{tab:usuario_problemas_generacion}
+presenta las acciones recomendadas para estas situaciones.
+
+\begin{table}[H]
+	\centering
+	\caption{Problemas frecuentes de generación de mapas}
+	\label{tab:usuario_problemas_generacion}
+	\small
+	\begin{tabularx}{\linewidth}{
+			|p{3.2cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Solución recomendada} \\
+		\hline
+		La generación tarda demasiado &
+		Dimensiones elevadas, procesamiento adaptativo
+		o inicio del servicio en la nube. &
+		Esperar a que finalice el proceso. Si el
+		problema persiste, reducir las dimensiones
+		del mapa e intentar nuevamente. \\
+		\hline
+		El mapa no se genera &
+		Error temporal del servicio o problema
+		de comunicación. &
+		Verificar la conexión a Internet y realizar
+		nuevamente la generación. \\
+		\hline
+		El mapa no cambia al modificar los parámetros &
+		Los cambios realizados aún no se han aplicado
+		mediante una nueva generación. &
+		Presionar el botón \textbf{Generar mapa}
+		después de modificar los parámetros. \\
+		\hline
+		Se obtiene un mapa similar al anterior &
+		Se mantienen la semilla y los parámetros
+		de generación. &
+		Modificar la semilla o utilizar el botón
+		de generación aleatoria de semillas. \\
+		\hline
+		La complejidad predicha es diferente
+		de la solicitada &
+		El proceso adaptativo no encontró un
+		candidato que coincidiera exactamente
+		con la complejidad solicitada. &
+		Generar nuevamente el mapa utilizando
+		otra semilla o modificar sus dimensiones. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{nota}
+	La primera solicitud de generación puede tardar
+	más que las siguientes debido al inicio del
+	servicio alojado en la nube.
+	
+	El tiempo de generación también puede variar
+	según las dimensiones del escenario, el algoritmo
+	utilizado y el procesamiento requerido para
+	seleccionar un candidato.
+\end{nota}
+
+\subsection{Problemas de visualización y métricas}
+
+El Cuadro~\ref{tab:usuario_problemas_visualizacion}
+presenta situaciones relacionadas con la visualización
+de los escenarios y la consulta de sus resultados
+de evaluación.
+
+\begin{table}[H]
+	\centering
+	\caption{Problemas frecuentes de visualización y métricas}
+	\label{tab:usuario_problemas_visualizacion}
+	\small
+	\begin{tabularx}{\linewidth}{
+			|p{3.2cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Solución recomendada} \\
+		\hline
+		El mapa no se visualiza completamente &
+		Dimensiones o escala de visualización
+		elevadas respecto al espacio disponible. &
+		Ajustar la escala, desplazar el mapa o
+		utilizar el modo de pantalla completa. \\
+		\hline
+		El mapa se encuentra desplazado &
+		Se ha modificado su posición dentro
+		del explorador. &
+		Utilizar el botón de restablecimiento
+		de la vista del explorador. \\
+		\hline
+		No se identifican los elementos del mapa &
+		Desconocimiento de los elementos gráficos
+		utilizados en el escenario. &
+		Consultar la leyenda del mapa para
+		identificar los terrenos y objetos. \\
+		\hline
+		No se visualizan las métricas &
+		No se ha generado un escenario o no se
+		ha seleccionado la pestaña correspondiente. &
+		Generar un mapa y seleccionar la
+		pestaña \textbf{Métricas}. \\
+		\hline
+		Algunas métricas aparecen sin valor &
+		El indicador no se encuentra disponible
+		en los resultados recibidos. &
+		Consultar los indicadores disponibles.
+		Si la situación persiste, reportarla al
+		responsable de mantenimiento. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{nota}
+	Los indicadores representados mediante un guion
+	corresponden a valores no disponibles.
+	
+	Un indicador sin valor no debe interpretarse
+	como una métrica igual a cero.
+\end{nota}
+
+\subsection{Problemas de almacenamiento y exportación}
+
+El Cuadro~\ref{tab:usuario_problemas_exportacion}
+presenta situaciones relacionadas con el almacenamiento,
+la recuperación y la descarga de mapas.
+
+\begin{table}[H]
+	\centering
+	\caption{Problemas frecuentes de almacenamiento y exportación}
+	\label{tab:usuario_problemas_exportacion}
+	\small
+	\begin{tabularx}{\linewidth}{
+			|p{3.2cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Solución recomendada} \\
+		\hline
+		No es posible guardar un mapa &
+		No existe un escenario generado, el mapa
+		ya se encuentra almacenado o se presenta
+		un problema de comunicación. &
+		Verificar que exista un mapa generado y
+		consultar la sección \textbf{Mis mapas}
+		antes de intentar guardarlo nuevamente. \\
+		\hline
+		No se encuentra un mapa almacenado &
+		Los filtros seleccionados excluyen el
+		escenario buscado. &
+		Presionar \textbf{Limpiar filtros} y
+		realizar nuevamente la búsqueda. \\
+		\hline
+		No es posible recuperar un mapa &
+		Error temporal de comunicación o
+		escenario no disponible. &
+		Actualizar el listado e intentar
+		seleccionar nuevamente el escenario. \\
+		\hline
+		Se eliminó un mapa accidentalmente &
+		Se confirmó la operación de eliminación. &
+		Utilizar una copia previamente exportada,
+		si existe. La eliminación no puede
+		deshacerse desde la aplicación. \\
+		\hline
+		No se descarga el archivo JSON o PNG &
+		Restricciones del navegador o problema
+		temporal durante la descarga. &
+		Verificar los permisos de descarga del
+		navegador e intentar nuevamente. \\
+		\hline
+		El archivo descargado no abre &
+		Descarga incompleta o aplicación
+		incompatible con el formato. &
+		Descargar nuevamente el archivo y
+		utilizar un editor de texto para JSON
+		o un visor de imágenes para PNG. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{advertencia}
+	Antes de eliminar un escenario almacenado,
+	se recomienda exportar una copia en formato
+	JSON o PNG, según las necesidades del usuario.
+	
+	La exportación permite conservar información
+	fuera de la aplicación, pero no implica que
+	exista una funcionalidad de importación o
+	restauración automática del mapa.
+\end{advertencia}
+
+\subsection{Recomendaciones generales de uso}
+
+Para favorecer una experiencia adecuada durante
+el uso de Rhyzome, se recomienda:
+
+\begin{itemize}
+	\item Utilizar un navegador web actualizado.
+	
+	\item Mantener una conexión estable a Internet.
+	
+	\item Esperar a que finalicen las operaciones
+	de generación, almacenamiento y exportación.
+	
+	\item Evitar realizar múltiples solicitudes
+	de generación de manera consecutiva mientras
+	exista una operación en ejecución.
+	
+	\item Iniciar la exploración con mapas de
+	dimensiones moderadas.
+	
+	\item Conservar la semilla y los parámetros
+	de los escenarios que se deseen reproducir.
+	
+	\item Consultar las métricas y la complejidad
+	predicha antes de seleccionar un escenario.
+	
+	\item Guardar los mapas que se deseen
+	consultar posteriormente.
+	
+	\item Exportar copias de los escenarios
+	que se consideren importantes.
+	
+	\item Cerrar sesión al finalizar el uso
+	de la aplicación en equipos compartidos.
+\end{itemize}
+
+\subsection{Reporte de problemas}
+
+Si un problema persiste después de aplicar las
+recomendaciones anteriores, se sugiere comunicar
+la situación al responsable del proyecto o del
+mantenimiento de la aplicación.
+
+Para facilitar la identificación del problema,
+se recomienda proporcionar la siguiente información:
+
+\begin{itemize}
+	\item Descripción del problema presentado.
+	
+	\item Fecha y hora aproximada del incidente.
+	
+	\item Navegador web utilizado.
+	
+	\item Funcionalidad que se estaba utilizando.
+	
+	\item Parámetros de generación, cuando corresponda.
+	
+	\item Mensaje de error presentado por la aplicación.
+	
+	\item Captura de pantalla, cuando sea posible.
+\end{itemize}
+
+
+\FloatBarrier

@@ -1,0 +1,120 @@
+% !TeX root = ../main.tex
+
+\section{Acceso a la aplicación}
+\label{sec:acceso_aplicacion}
+
+Esta sección describe los procedimientos necesarios para acceder a Rhyzome, crear una cuenta y administrar el acceso al sistema.
+
+\subsection{Acceso a la plataforma}
+
+Abra un navegador web con conexión a Internet e ingrese a la siguiente dirección:
+
+\begin{center}
+	\url{https://rhyzome-front-lilac.vercel.app/}
+\end{center}
+
+Si no dispone de una cuenta, seleccione la opción de registro. Si ya tiene una cuenta, utilice el formulario de inicio de sesión.
+
+\subsection{Registro de usuario}
+
+Para crear una cuenta, realice los siguientes pasos:
+
+\begin{enumerate}
+	\item Acceda a la opción de registro.
+	\item Ingrese un nombre de usuario y un correo electrónico válido.
+	\item Ingrese una contraseña y repítala en el campo de confirmación.
+	\item Presione el botón \textbf{Crear cuenta}.
+\end{enumerate}
+
+La Figura~\ref{fig:mu_registro} presenta el formulario de registro.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\linewidth]{02_formulario_registro.png}
+	\caption{Formulario de registro de usuario}
+	\label{fig:mu_registro}
+	\fuentepropia
+\end{figure}
+
+Cuando el registro se completa correctamente, la aplicación presenta el mensaje \textit{Cuenta creada correctamente}, como se observa en la Figura~\ref{fig:mu_registro_exitoso}. Seleccione \textbf{Inicia sesión} para continuar.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\linewidth]{02_registro_exitoso.png}
+	\caption{Confirmación de creación de cuenta}
+	\label{fig:mu_registro_exitoso}
+	\fuentepropia
+\end{figure}
+
+Si el correo ya está registrado, el sistema muestra el mensaje \textit{User already registered} (usuario previamente registrado). En este caso, utilice su cuenta existente o recupere la contraseña si no la recuerda.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\linewidth]{02_registro_usuario_existente.png}
+	\caption{Mensaje de usuario previamente registrado}
+	\label{fig:mu_registro_existente}
+	\fuentepropia
+\end{figure}
+
+\subsection{Inicio de sesión}
+
+Para acceder a las funcionalidades de Rhyzome:
+
+\begin{enumerate}
+	\item Abra la pantalla de inicio de sesión.
+	\item Ingrese el correo electrónico asociado a su cuenta.
+	\item Ingrese su contraseña.
+	\item Seleccione la opción de inicio de sesión.
+\end{enumerate}
+
+Una vez autenticado, podrá acceder a la interfaz principal del sistema, descrita en la Sección~\ref{sec:interfaz_usuario}.
+
+\subsection{Recuperación de contraseña}
+
+Si no recuerda su contraseña, puede establecer una nueva mediante el correo electrónico asociado a su cuenta.
+
+\begin{enumerate}
+	\item Seleccione la opción de recuperación de contraseña desde la pantalla de acceso.
+	\item Ingrese el correo electrónico asociado a su cuenta.
+	\item Presione \textbf{Enviar enlace de recuperación}.
+\end{enumerate}
+
+La aplicación presenta un mensaje indicando que se ha enviado un enlace de recuperación, como se observa en la Figura~\ref{fig:mu_solicitud}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{02_solicitud_recuperacion.png}
+	\caption{Solicitud de recuperación de contraseña}
+	\label{fig:mu_solicitud}
+	\fuentepropia
+\end{figure}
+
+Revise su bandeja de entrada y abra el correo con el asunto \textit{Reset Your Password}. Seleccione el enlace \textbf{Reset Password}, mostrado en la Figura~\ref{fig:mu_correo}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{02_correo_recuperacion.png}
+	\caption{Correo de recuperación de contraseña}
+	\label{fig:mu_correo}
+	\fuentepropia
+\end{figure}
+
+En la pantalla de nueva contraseña (Figura~\ref{fig:mu_nueva_clave}), ingrese la nueva contraseña, confírmela y presione \textbf{Actualizar contraseña}. Una vez completada la actualización, utilice la nueva contraseña para iniciar sesión.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{02_nueva_contrasena.png}
+	\caption{Formulario de actualización de contraseña}
+	\label{fig:mu_nueva_clave}
+	\fuentepropia
+\end{figure}
+
+Si no encuentra el correo de recuperación, revise la carpeta de correo no deseado. No comparta el enlace de recuperación ni su contraseña con otras personas.
+
+\subsection{Cierre de sesión}
+
+Para finalizar el uso de la aplicación, seleccione la opción de cierre de sesión disponible en la interfaz principal. Compruebe que ha regresado a la pantalla de acceso.
+
+Se recomienda cerrar sesión especialmente cuando se utiliza un equipo compartido o de acceso público.
+
+\FloatBarrier

@@ -1,0 +1,368 @@
+% !TeX root = ../main.tex
+
+\section{Gestión y exportación de mapas}
+\label{sec:gestion_exportacion}
+
+Rhyzome permite almacenar, consultar, recuperar y eliminar
+los mapas generados. Asimismo, proporciona opciones de
+exportación en formato JSON y PNG, facilitando el uso de
+los escenarios fuera de la aplicación.
+
+\subsection{Almacenamiento de mapas}
+
+Para conservar un escenario generado, el usuario puede
+utilizar la opción \textbf{Guardar}, ubicada en la parte
+inferior del panel de configuración del generador.
+
+Para almacenar un mapa, realice los siguientes pasos:
+
+\begin{enumerate}
+	\item Configure los parámetros de generación.
+	\item Presione el botón \textbf{Generar mapa}.
+	\item Espere a que finalice el proceso de generación.
+	\item Presione el botón \textbf{Guardar}.
+	\item Ingrese a la sección \textbf{Mis mapas} para
+	consultar el escenario almacenado.
+\end{enumerate}
+
+En el ejemplo utilizado, el escenario se identifica con
+el nombre \texttt{Mazmorra - 539989}.
+
+\subsection{Consulta de mapas almacenados}
+
+Para consultar los escenarios almacenados, presione el
+botón \textbf{Mis mapas}, ubicado en la barra superior
+de la aplicación.
+
+La interfaz presenta los mapas disponibles y proporciona
+herramientas para facilitar su búsqueda y organización.
+
+La Figura~\ref{fig:usuario_mis_mapas} presenta la interfaz
+de consulta de mapas almacenados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_mis_mapas.png}
+	\caption{Interfaz de consulta de mapas almacenados}
+	\label{fig:usuario_mis_mapas}
+	\fuentepropia
+\end{figure}
+
+Cada registro presenta información básica del escenario,
+incluyendo su nombre, tipo de terreno, dimensiones,
+escala de visualización, semilla y fecha de creación.
+
+\subsubsection{Búsqueda y filtrado de mapas}
+
+La sección Mis mapas dispone de diferentes controles
+que permiten localizar escenarios específicos.
+
+El Cuadro~\ref{tab:usuario_filtros_mapas} describe las
+opciones disponibles.
+
+\begin{table}[H]
+	\centering
+	\caption{Opciones de búsqueda y organización de mapas}
+	\label{tab:usuario_filtros_mapas}
+	\begin{tabularx}{\linewidth}{|p{3.5cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Opción} & \textbf{Descripción} \\
+		\hline
+		Buscar por nombre &
+		Permite localizar mapas mediante su nombre. \\
+		\hline
+		Bioma &
+		Permite seleccionar todos los mapas o filtrar
+		por bosque, desierto, ciudad o mazmorra. \\
+		\hline
+		Fecha de creación &
+		Permite consultar mapas de cualquier fecha,
+		del día actual, de los últimos siete días
+		o de los últimos treinta días. \\
+		\hline
+		Buscar mapas &
+		Ejecuta la búsqueda con los criterios
+		seleccionados. \\
+		\hline
+		Limpiar filtros &
+		Permite restablecer los criterios de búsqueda. \\
+		\hline
+		Ordenar por &
+		Permite organizar los resultados mediante
+		las opciones disponibles. \\
+		\hline
+		Visualización &
+		Permite seleccionar la presentación en
+		cuadrícula o lista. \\
+		\hline
+		Paginación &
+		Permite navegar entre las páginas de
+		resultados disponibles. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Para realizar una búsqueda, ingrese el nombre del mapa
+o seleccione los filtros deseados y presione el botón
+\textbf{Buscar mapas}.
+
+\subsection{Recuperación de mapas almacenados}
+
+Los escenarios almacenados pueden consultarse nuevamente
+desde el generador.
+
+Para recuperar un mapa, realice los siguientes pasos:
+
+\begin{enumerate}
+	\item Ingrese a la sección \textbf{Mis mapas}.
+	\item Localice el escenario que desea consultar.
+	\item Seleccione el registro correspondiente.
+	\item Consulte el escenario recuperado en el
+	generador.
+\end{enumerate}
+
+La Figura~\ref{fig:usuario_recuperar_mapa} presenta
+un escenario de tipo mazmorra recuperado desde la
+sección Mis mapas.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_recuperar_mapa.png}
+	\caption{Visualización de un mapa recuperado}
+	\label{fig:usuario_recuperar_mapa}
+	\fuentepropia
+\end{figure}
+
+Esta funcionalidad permite consultar nuevamente los
+escenarios almacenados sin necesidad de ejecutar
+otro proceso de generación.
+
+\subsection{Eliminación de mapas}
+
+El usuario puede eliminar los escenarios que ya no
+desea conservar en su listado de mapas.
+
+Para eliminar un mapa, realice los siguientes pasos:
+
+\begin{enumerate}
+	\item Ingrese a la sección \textbf{Mis mapas}.
+	\item Localice el escenario que desea eliminar.
+	\item Presione el botón identificado con el icono
+	de papelera.
+	\item Revise la información presentada en la
+	ventana de confirmación.
+	\item Presione el botón \textbf{Eliminar mapa}
+	para confirmar la operación.
+\end{enumerate}
+
+La Figura~\ref{fig:usuario_eliminar_mapa} presenta
+la ventana de confirmación de eliminación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_eliminar_mapa.png}
+	\caption{Confirmación de eliminación de un mapa}
+	\label{fig:usuario_eliminar_mapa}
+	\fuentepropia
+\end{figure}
+
+\begin{advertencia}
+	La eliminación de un mapa almacenado es una acción
+	que no se puede deshacer. Verifique el escenario
+	seleccionado antes de confirmar la operación.
+	Si desea conservar una copia, realice previamente
+	su exportación.
+\end{advertencia}
+
+Una vez completada la operación, la aplicación presenta
+una notificación indicando que el mapa fue eliminado
+correctamente.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_confirmacion_eliminacion.png}
+	\caption{Notificación de eliminación exitosa}
+	\label{fig:usuario_confirmacion_eliminacion}
+	\fuentepropia
+\end{figure}
+
+Cuando no existen mapas que coincidan con los criterios
+de búsqueda, la aplicación presenta un mensaje indicando
+que no se encontraron resultados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_listado_vacio.png}
+	\caption{Listado de mapas sin resultados}
+	\label{fig:usuario_listado_vacio}
+	\fuentepropia
+\end{figure}
+
+\subsection{Exportación de mapas}
+
+Rhyzome permite descargar los escenarios mediante dos
+formatos de archivo: JSON y PNG.
+
+Las opciones de exportación se encuentran en la parte
+inferior del panel de configuración del generador.
+
+El Cuadro~\ref{tab:usuario_formatos_exportacion}
+describe las características de cada formato.
+
+\begin{table}[H]
+	\centering
+	\caption{Formatos de exportación disponibles}
+	\label{tab:usuario_formatos_exportacion}
+	\begin{tabularx}{\linewidth}{|p{1.8cm}|X|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Formato} &
+		\textbf{Contenido} &
+		\textbf{Uso recomendado} \\
+		\hline
+		JSON &
+		Información estructurada del escenario,
+		configuración y resultados de generación. &
+		Procesamiento de datos, análisis e integración
+		con herramientas externas. \\
+		\hline
+		PNG &
+		Representación gráfica del escenario. &
+		Visualización, documentación y uso como
+		recurso gráfico. \\
+		\hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsubsection{Exportación en formato JSON}
+
+El formato JSON permite conservar información
+estructurada relacionada con el escenario generado.
+
+Para exportar un mapa en este formato:
+
+\begin{enumerate}
+	\item Genere o recupere un mapa.
+	\item Presione el botón \textbf{JSON}.
+	\item Espere a que el navegador complete la descarga.
+	\item Localice el archivo en la carpeta de descargas.
+	\item Abra el archivo mediante un editor de texto
+	o una herramienta compatible con JSON.
+\end{enumerate}
+
+La Figura~\ref{fig:usuario_exportacion_json} presenta
+la descarga de un archivo JSON correspondiente a un
+escenario de tipo ciudad.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]
+	{06_exportacion_json.png}
+	\caption{Descarga de un mapa en formato JSON}
+	\label{fig:usuario_exportacion_json}
+	\fuentepropia
+\end{figure}
+
+El archivo exportado contiene información relacionada
+con la versión del sistema, la fecha de exportación,
+los parámetros de configuración y los resultados
+obtenidos durante la generación del mapa.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[
+	width=0.75\linewidth,
+	height=0.72\textheight,
+	keepaspectratio
+	]{06_contenido_json.png}
+	\caption{Contenido del archivo JSON exportado}
+	\label{fig:usuario_contenido_json}
+	\fuentepropia
+\end{figure}
+
+Entre los elementos presentes en el archivo se
+encuentran:
+
+\begin{itemize}
+	\item Versión del sistema y fecha de exportación.
+	\item Tipo de mapa y algoritmo utilizado.
+	\item Dimensiones y escala de visualización.
+	\item Semilla de configuración y semilla del
+	escenario resultante.
+	\item Nivel de complejidad solicitado y predicho.
+	\item Resultados asociados al modelo de
+	aprendizaje automático.
+	\item Información de las capas del mapa.
+\end{itemize}
+
+\begin{nota}
+	En la generación adaptativa, la semilla del escenario
+	seleccionado puede ser diferente de la semilla
+	ingresada inicialmente por el usuario.
+\end{nota}
+
+\subsubsection{Exportación en formato PNG}
+
+El formato PNG permite obtener una imagen del escenario
+generado para su visualización fuera de la aplicación.
+
+Para exportar un mapa en este formato:
+
+\begin{enumerate}
+	\item Genere o recupere un mapa.
+	\item Presione el botón \textbf{PNG}.
+	\item Espere a que finalice la descarga.
+	\item Localice el archivo en la carpeta de descargas.
+	\item Abra la imagen mediante un visor o editor
+	de imágenes.
+\end{enumerate}
+
+La Figura~\ref{fig:usuario_exportacion_png} presenta
+la descarga del escenario en formato PNG.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]
+	{06_exportacion_png.png}
+	\caption{Descarga de un mapa en formato PNG}
+	\label{fig:usuario_exportacion_png}
+	\fuentepropia
+\end{figure}
+
+La imagen descargada conserva la representación
+gráfica del escenario, incluyendo los elementos
+visuales correspondientes al terreno y los objetos.
+
+La Figura~\ref{fig:usuario_visualizacion_png} presenta
+el escenario exportado y abierto mediante un editor
+de imágenes externo.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]
+	{06_visualizacion_png.png}
+	\caption{Visualización externa del mapa exportado}
+	\label{fig:usuario_visualizacion_png}
+	\fuentepropia
+\end{figure}
+
+\begin{recomendacion}
+	Utilice el formato JSON cuando necesite conservar
+	la información estructurada del escenario y el
+	formato PNG cuando requiera únicamente su
+	representación gráfica.
+	
+	Verifique que los archivos descargados puedan
+	abrirse correctamente antes de eliminar un mapa
+	almacenado.
+\end{recomendacion}
+
+\FloatBarrier

@@ -1,0 +1,109 @@
+% !TeX root = ../main.tex
+
+\section{Interfaz de usuario}
+\label{sec:interfaz_usuario}
+
+\subsection{Vista general de la aplicación}
+
+La pantalla principal de Rhyzome reúne los controles de generación, la navegación y el área de consulta de resultados. La Figura~\ref{fig:mu_dashboard} muestra la interfaz durante la generación de un mapa de mazmorra.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{03_dashboard_general.png}
+	\caption{Vista general de la aplicación durante la generación}
+	\label{fig:mu_dashboard}
+	\fuentepropia
+\end{figure}
+
+El panel izquierdo permite configurar el mapa, mientras que el área central presenta el escenario generado o sus métricas. Durante el procesamiento se muestra el mensaje \textit{Generando tu mapa}. Espere a que finalice antes de solicitar otra generación.
+
+\subsection{Barra de navegación}
+
+La barra superior, presentada en la Figura~\ref{fig:mu_barra}, contiene los accesos principales de la aplicación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{03_barra_navegacion.png}
+	\caption{Barra de navegación superior}
+	\label{fig:mu_barra}
+	\fuentepropia
+\end{figure}
+
+\begin{itemize}
+	\item \textbf{Manual de usuario:} acceso a la documentación de uso.
+	\item \textbf{Mis mapas:} acceso a la sección de mapas guardados.
+	\item \textbf{Icono de salida:} permite cerrar la sesión del usuario.
+\end{itemize}
+
+\subsection{Panel de configuración}
+
+El panel lateral reúne los controles necesarios para definir las características del escenario. La Figura~\ref{fig:mu_panel} muestra estos controles durante una generación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.30\linewidth,height=0.68\textheight,keepaspectratio]{03_panel_configuracion.png}
+	\caption{Panel de configuración del generador}
+	\label{fig:mu_panel}
+	\fuentepropia
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Controles del panel de configuración}
+	\label{tab:mu_controles}
+	\begin{tabularx}{\textwidth}{|p{4cm}|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Control} & \textbf{Función} \\ \hline
+		Tipo de mapa & Seleccionar bosque, desierto, ciudad o mazmorra. \\ \hline
+		Dimensiones & Ajustar el ancho y el alto del mapa. \\ \hline
+		Semilla (seed) & Introducir un valor numérico o solicitar una semilla aleatoria. \\ \hline
+		Algoritmo recomendado & Consultar el algoritmo asociado al terreno seleccionado. \\ \hline
+		Nivel de complejidad & Seleccionar bajo, medio o alto. \\ \hline
+		Escala de visualización & Ajustar el tamaño visual de las celdas en píxeles. \\ \hline
+		Generar mapa & Iniciar la generación del escenario. \\ \hline
+		Guardar, JSON y PNG & Acceder a las opciones de almacenamiento y exportación. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Durante la generación, el botón principal muestra \textit{Generando...} y las opciones de almacenamiento y exportación aparecen deshabilitadas en el estado ilustrado. Los procedimientos de generación y exportación se desarrollan en las secciones posteriores.
+
+\subsection{Área de visualización}
+
+El explorador de mapa permite observar el escenario obtenido. La Figura~\ref{fig:mu_explorador} presenta un ejemplo de mazmorra.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{03_explorador_mapa.png}
+	\caption{Explorador de mapa con un escenario de mazmorra}
+	\label{fig:mu_explorador}
+	\fuentepropia
+\end{figure}
+
+En la parte superior del explorador se encuentran el selector de historial, el icono de restablecimiento de la vista y el icono de ampliación. Para desplazarse por el escenario, mantenga pulsado el botón del ratón sobre el mapa y arrástrelo en la dirección deseada.
+
+\subsection{Pestañas de navegación}
+
+La aplicación dispone de dos pestañas principales, visibles en la Figura~\ref{fig:mu_dashboard}:
+
+\begin{itemize}
+	\item \textbf{Generador:} permite visualizar y explorar el mapa generado.
+	\item \textbf{Métricas:} permite consultar los resultados de evaluación y la clasificación de complejidad del mapa.
+\end{itemize}
+
+La Figura~\ref{fig:mu_metricas} muestra la vista de resultados correspondiente al ejemplo de mazmorra.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth,height=0.78\textheight,keepaspectratio]{03_vista_metricas.png}
+	\caption{Vista de métricas y resumen del mapa}
+	\label{fig:mu_metricas}
+	\fuentepropia
+\end{figure}
+
+Esta vista se organiza en tres bloques: resultados de evaluación, perfil del mapa mediante un gráfico radar y resumen de generación. El resumen incluye la complejidad estimada, la confianza del modelo, el algoritmo utilizado, el tiempo de generación y la semilla.
+
+Los indicadores representados mediante un guion no disponen de un valor mostrado y no deben interpretarse como cero. La interpretación de los indicadores se desarrolla en la sección de consulta de métricas.
+
+\FloatBarrier

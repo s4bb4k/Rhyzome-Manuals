@@ -1,0 +1,149 @@
+% !TeX root = ../main.tex
+
+\section{Generación de mapas}
+\label{sec:generacion_mapas}
+
+Rhyzome permite crear escenarios bidimensionales a partir de los parámetros seleccionados en el panel del generador. No es necesario tener conocimientos de programación para utilizar esta funcionalidad.
+
+\subsection{Procedimiento para generar un mapa}
+
+\begin{enumerate}
+	\item Inicie sesión y acceda a la pestaña \textbf{Generador}.
+	\item Seleccione el tipo de mapa: Bosque, Desierto, Ciudad o Mazmorra.
+	\item Ajuste el ancho y el alto mediante los controles de dimensiones.
+	\item Introduzca una semilla o utilice el botón de generación aleatoria.
+	\item Seleccione el nivel de complejidad deseado.
+	\item Ajuste la escala de visualización según sus preferencias.
+	\item Pulse \textbf{Generar mapa} y espere a que termine el procesamiento.
+	\item Consulte el escenario y su leyenda en el explorador.
+\end{enumerate}
+
+La Figura~\ref{fig:mu_mapa_generado} presenta un ejemplo de generación finalizada. El mensaje \textit{Configuración aplicada} indica que el mapa mostrado corresponde a los parámetros seleccionados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{04_mapa_generado.png}
+	\caption{Resultado de la generación de un mapa de bosque}
+	\label{fig:mu_mapa_generado}
+	\fuentepropia
+\end{figure}
+
+\subsection{Configuración de los parámetros}
+
+El usuario puede modificar los controles antes de iniciar una nueva generación. El siguiente cuadro describe su efecto.
+
+\begin{table}[H]
+	\centering
+	\caption{Parámetros de generación}
+	\label{tab:mu_parametros_generacion}
+	\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+		\hline
+		\encabezadotabla
+		\textbf{Parámetro} & \textbf{Descripción} \\ \hline
+		Tipo de mapa & Define el entorno y los elementos visuales asociados. \\ \hline
+		Ancho y alto & Determinan las dimensiones del escenario en celdas. \\ \hline
+		Semilla & Valor numérico utilizado como punto de partida de la generación. Mantener la semilla y la configuración permite reproducir escenarios bajo las mismas condiciones del sistema. \\ \hline
+		Algoritmo recomendado & Indica el método asociado al tipo de terreno seleccionado automáticamente. \\ \hline
+		Complejidad & Define el nivel objetivo: bajo, medio o alto. \\ \hline
+		Escala & Ajusta el tamaño visual de las celdas en píxeles. \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsection{Tipos de mapas disponibles}
+
+\begin{table}[H]
+	\centering
+	\caption{Tipos de mapas y elementos característicos}
+	\label{tab:mu_tipos_mapas}
+	\begin{tabularx}{\textwidth}{|p{2.5cm}|X|p{3.2cm}|}
+		\hline
+		\encabezadotabla
+		\textbf{Tipo} & \textbf{Elementos} & \textbf{Algoritmo} \\ \hline
+		Bosque & Césped, agua, caminos, árboles y rocas. & Ruido procedural \\ \hline
+		Desierto & Arena, agua, caminos, cactus y rocas. & Ruido procedural \\ \hline
+		Ciudad & Césped, calles, plazas, árboles y edificios. & Ruido procedural \\ \hline
+		Mazmorra & Suelo de piedra transitable, muros, antorchas y puertas. & Autómatas celulares \\ \hline
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsection{Niveles de complejidad}
+
+Los controles Bajo (Simple), Medio (Equilibrado) y Alto (Denso) permiten indicar la complejidad deseada. El sistema utiliza esta selección como objetivo de generación. La clasificación obtenida puede consultarse en la pestaña Métricas.
+
+Las figuras siguientes comparan los tres niveles solicitados para cada terreno, manteniendo un ancho de 50 celdas, un alto de 35 celdas, una semilla configurada de 539989 y una escala de 16 píxeles. Las imágenes corresponden a ejemplos reales de la aplicación y no garantizan una distribución idéntica de elementos para otras configuraciones.
+
+\begin{figure}[H]
+	\centering
+	\begin{tabular}{ccc}
+		\textbf{Bajo} & \textbf{Medio} & \textbf{Alto} \\ 
+		\includegraphics[width=0.29\linewidth]{04_bosque_bajo.png} & \includegraphics[width=0.29\linewidth]{04_bosque_medio.png} & \includegraphics[width=0.29\linewidth]{04_bosque_alto.png}
+	\end{tabular}
+	\caption{Comparación de complejidad solicitada: bosque}
+	\label{fig:mu_complejidad_bosque}
+	\fuentepropia
+\end{figure}
+
+Se observa una mayor presencia de vegetación y variaciones de agua y caminos.
+
+\begin{figure}[H]
+	\centering
+	\begin{tabular}{ccc}
+		\textbf{Bajo} & \textbf{Medio} & \textbf{Alto} \\ 
+		\includegraphics[width=0.29\linewidth]{04_desierto_bajo.png} & \includegraphics[width=0.29\linewidth]{04_desierto_medio.png} & \includegraphics[width=0.29\linewidth]{04_desierto_alto.png}
+	\end{tabular}
+	\caption{Comparación de complejidad solicitada: desierto}
+	\label{fig:mu_complejidad_desierto}
+	\fuentepropia
+\end{figure}
+
+Se aprecia una mayor presencia de cactus, rocas y zonas de agua.
+
+\begin{figure}[H]
+	\centering
+	\begin{tabular}{ccc}
+		\textbf{Bajo} & \textbf{Medio} & \textbf{Alto} \\ 
+		\includegraphics[width=0.29\linewidth]{04_ciudad_bajo.png} & \includegraphics[width=0.29\linewidth]{04_ciudad_medio.png} & \includegraphics[width=0.29\linewidth]{04_ciudad_alto.png}
+	\end{tabular}
+	\caption{Comparación de complejidad solicitada: ciudad}
+	\label{fig:mu_complejidad_ciudad}
+	\fuentepropia
+\end{figure}
+
+Se observa un aumento de edificios, manteniendo la distribución general de las calles.
+
+\begin{figure}[H]
+	\centering
+	\begin{tabular}{ccc}
+		\textbf{Bajo} & \textbf{Medio} & \textbf{Alto} \\ 
+		\includegraphics[width=0.29\linewidth]{04_mazmorra_bajo.png} & \includegraphics[width=0.29\linewidth]{04_mazmorra_medio.png} & \includegraphics[width=0.29\linewidth]{04_mazmorra_alto.png}
+	\end{tabular}
+	\caption{Comparación de complejidad solicitada: mazmorra}
+	\label{fig:mu_complejidad_mazmorra}
+	\fuentepropia
+\end{figure}
+
+Se aprecia una mayor presencia de muros y espacios transitables más delimitados.
+
+\subsection{Exploración del mapa generado}
+
+En el Explorador de mapa, mantenga pulsado el botón del ratón sobre el escenario y arrástrelo para desplazarse. Utilice el selector Historial para consultar las generaciones disponibles y el icono de flecha circular para restablecer la vista.
+
+\subsection{Visualización en pantalla completa}
+
+Pulse el icono de expansión ubicado en la esquina superior derecha del explorador. La Figura~\ref{fig:mu_pantalla_completa} muestra una mazmorra en este modo. Para regresar a la interfaz habitual, pulse la tecla Esc.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{04_pantalla_completa.png}
+	\caption{Explorador de mapa en pantalla completa}
+	\label{fig:mu_pantalla_completa}
+	\fuentepropia
+\end{figure}
+
+\subsection{Interpretación de la leyenda}
+
+Debajo del explorador se encuentra la Leyenda del mapa (V2), que identifica mediante iconos y nombres los tipos de terreno y objetos presentes en el escenario. Consulte esta información para distinguir los elementos visuales del mapa. La leyenda cambia según el tipo de escenario y los elementos generados.
+
+\FloatBarrier

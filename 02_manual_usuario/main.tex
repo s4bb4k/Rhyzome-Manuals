@@ -1,0 +1,125 @@
+
+\documentclass[11pt,letterpaper]{article}
+
+% ==========================================
+% RHYZOME - MANUAL DE USUARIO
+% ==========================================
+
+% ==========================================
+% METADATOS DEL DOCUMENTO
+% ==========================================
+
+\newcommand{\NombreManual}{Manual de usuario}
+\newcommand{\NombreManualCorto}{Manual de usuario}
+\newcommand{\CodigoManual}{RHY-MAN-02}
+\newcommand{\VersionManual}{1.0}
+\newcommand{\VersionSistema}{V2}
+\newcommand{\AutorManual}{Christian Andres Morales Mera}
+\newcommand{\FechaManual}{Diciembre de 2026}
+\newcommand{\EstadoManual}{En elaboración}
+
+% ==========================================
+% CONFIGURACION COMPARTIDA
+% ==========================================
+
+\input{../config/preambulo.tex}
+\input{../config/estilos.tex}
+\input{../config/comandos.tex}
+
+% Directorios de imagenes
+
+\graphicspath{
+	{imagenes/}
+	{../recursos/logos/}
+}
+
+% ==========================================
+% INICIO DEL DOCUMENTO
+% ==========================================
+
+\begin{document}
+	
+	% ==========================================
+	% PORTADA
+	% ==========================================
+	
+	\hypersetup{pageanchor=false}
+	
+	\input{../config/portada.tex}
+	
+	\pagenumbering{roman}
+	
+	\hypersetup{pageanchor=true}
+	
+	% ==========================================
+	% CONTROL DOCUMENTAL
+	% ==========================================
+	
+	\controldocumental
+	
+	\section*{Historial de cambios}
+	
+	\begin{table}[H]
+		\centering
+		
+		\begin{tabularx}{\textwidth}{
+				|p{1.5cm}|p{3cm}|X|
+			}
+			\hline
+			\encabezadotabla
+			\textbf{Versión} &
+			\textbf{Fecha} &
+			\textbf{Descripción} \\
+			\hline
+			1.0 &
+			Diciembre de 2026 &
+			Elaboración inicial del documento. \\
+			\hline
+		\end{tabularx}
+		
+	\end{table}
+	
+	\clearpage
+	
+	% ==========================================
+	% TABLA DE CONTENIDO
+	% ==========================================
+	
+	\tableofcontents
+	
+	\clearpage
+	
+	\pagenumbering{arabic}
+	
+	% ==========================================
+	% CONTENIDO DEL MANUAL
+	% ==========================================
+	
+	% 01 - Introduccion
+	\input{secciones/01_introduccion.tex}
+	
+	% 02 - Acceso a la aplicacion
+	\input{secciones/02_acceso_aplicacion.tex}
+	
+	% 03 - Interfaz de usuario
+	\input{secciones/03_interfaz_usuario.tex}
+	
+	% 04 - Generacion de mapas
+	\input{secciones/04_generacion_mapas.tex}
+	
+	% 05 - Consulta de metricas
+	\input{secciones/05_consulta_metricas.tex}
+	
+	% 06 - Gestion y exportacion de mapas
+	\input{secciones/06_gestion_exportacion.tex}
+	
+	% 07 - Solucion de problemas frecuentes
+	\input{secciones/07_solucion_problemas.tex}
+	
+	\FloatBarrier
+	
+	% ==========================================
+	% FIN DEL DOCUMENTO
+	% ==========================================
+	
+\end{document}

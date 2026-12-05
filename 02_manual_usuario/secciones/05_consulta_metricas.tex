@@ -1,0 +1,485 @@
+% !TeX root = ../main.tex
+
+\section{Métricas y evaluación de mapas}
+\label{sec:metricas_evaluacion}
+
+Rhyzome incorpora un conjunto de indicadores que permiten
+al usuario conocer las características estructurales y
+la complejidad de los escenarios generados.
+
+Esta funcionalidad complementa la representación visual
+del mapa y facilita la comparación de diferentes
+configuraciones de generación.
+
+\subsection{Acceso a las métricas del mapa}
+
+Para consultar los resultados de evaluación, el usuario
+debe realizar los siguientes pasos:
+
+\begin{enumerate}
+	\item Seleccionar el tipo de mapa.
+	\item Configurar las dimensiones, la semilla y el
+	nivel de complejidad deseado.
+	\item Presionar el botón \textbf{Generar mapa}.
+	\item Esperar a que finalice el proceso de generación.
+	\item Seleccionar la pestaña \textbf{Métricas},
+	ubicada en la parte superior del área de trabajo.
+\end{enumerate}
+
+La interfaz presenta el mapa generado, su leyenda,
+los resultados de evaluación, el perfil del mapa y
+un resumen de la clasificación de complejidad.
+
+La Figura~\ref{fig:metricas_mazmorra_bajo} muestra
+la interfaz de evaluación correspondiente a una
+mazmorra de complejidad baja.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{05_metricas_mazmorra_bajo.png}
+	\caption{Evaluación de una mazmorra de
+		complejidad baja}
+	\label{fig:metricas_mazmorra_bajo}
+	\fuentepropia
+\end{figure}
+
+\subsection{Interpretación de los indicadores}
+
+El panel \textbf{Resultados de evaluación} presenta
+diferentes indicadores que permiten identificar las
+características del escenario generado.
+
+El Cuadro~\ref{tab:indicadores_evaluacion_usuario}
+describe el significado general de estos indicadores
+desde la perspectiva del usuario.
+
+\begin{table}[H]
+	\centering
+	\caption{Indicadores de evaluación del mapa}
+	\label{tab:indicadores_evaluacion_usuario}
+	\small
+	\begin{tabularx}{\textwidth}{|p{4.2cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Indicador} &
+		\textbf{Descripción} \\
+		\hline
+		
+		Accesibilidad &
+		Proporción del mapa correspondiente a
+		espacios transitables. \\
+		\hline
+		
+		Densidad de obstáculos &
+		Proporción del mapa ocupada por elementos
+		que restringen el desplazamiento. \\
+		\hline
+		
+		Conectividad &
+		Indicador asociado a la conexión entre
+		los espacios transitables. \\
+		\hline
+		
+		Mayor región conectada &
+		Proporción del espacio transitable que
+		pertenece a la región conectada de
+		mayor tamaño. \\
+		\hline
+		
+		Regiones conectadas &
+		Cantidad de regiones transitables
+		identificadas en el mapa. \\
+		\hline
+		
+		Densidad de bordes &
+		Indicador relacionado con los límites
+		y transiciones espaciales del escenario. \\
+		\hline
+		
+		Entropía de filas y columnas &
+		Indicadores asociados a la variabilidad
+		de los elementos analizados en las
+		direcciones horizontal y vertical. \\
+		\hline
+		
+		Densidad de objetos &
+		Indicador de la presencia de objetos
+		dentro del escenario. \\
+		\hline
+		
+		Tipos de terreno &
+		Cantidad de categorías de terreno
+		presentes en el mapa. \\
+		\hline
+		
+		Tipos de objetos &
+		Cantidad de categorías de objetos
+		presentes en el escenario. \\
+		\hline
+		
+		Solapamientos inválidos &
+		Cantidad de superposiciones de elementos
+		identificadas como inválidas. \\
+		\hline
+		
+		Variación local &
+		Indicador asociado a los cambios
+		espaciales entre elementos próximos. \\
+		\hline
+		
+		Relación perímetro/área &
+		Indicador relacionado con la forma
+		y los límites de las regiones analizadas. \\
+		\hline
+		
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{nota}
+	Los indicadores representados mediante un guion
+	corresponden a valores no disponibles para el
+	resultado consultado. Estos valores no deben
+	interpretarse como cero.
+\end{nota}
+
+\subsection{Interpretación del perfil del mapa}
+
+El panel \textbf{Perfil del mapa} presenta un
+gráfico de radar que permite observar de manera
+conjunta diferentes características del escenario.
+
+El gráfico contempla los siguientes indicadores:
+
+\begin{itemize}
+	\item Accesibilidad.
+	\item Conectividad.
+	\item Área abierta.
+	\item Balance.
+	\item Densidad de bordes.
+	\item Densidad de obstáculos.
+\end{itemize}
+
+La representación gráfica facilita la identificación
+de diferencias entre mapas generados con distintas
+configuraciones.
+
+Cuando alguno de los indicadores no se encuentra
+disponible, el gráfico puede presentar segmentos
+incompletos.
+
+El usuario debe considerar que un valor elevado
+en todos los indicadores no implica necesariamente
+que el mapa sea mejor, debido a que su conveniencia
+depende del tipo de escenario y del propósito
+para el cual será utilizado.
+
+\subsection{Clasificación de complejidad}
+
+El panel \textbf{Resumen} presenta la información
+asociada al proceso de generación y a la
+clasificación realizada mediante el componente
+de aprendizaje automático.
+
+\begin{table}[H]
+	\centering
+	\caption{Información del resumen de evaluación}
+	\label{tab:resumen_evaluacion_usuario}
+	\small
+	\begin{tabularx}{\textwidth}{|p{4.2cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Elemento} &
+		\textbf{Descripción} \\
+		\hline
+		
+		Complejidad (ML) &
+		Nivel de complejidad predicho por el modelo:
+		bajo, medio o alto. \\
+		\hline
+		
+		Confianza &
+		Probabilidad estimada por el modelo para
+		la clasificación presentada. \\
+		\hline
+		
+		Algoritmo utilizado &
+		Algoritmo empleado durante la generación
+		del escenario. \\
+		\hline
+		
+		Tiempo de generación &
+		Tiempo reportado por el sistema durante
+		el proceso de generación, expresado
+		en milisegundos. \\
+		\hline
+		
+		Semilla &
+		Valor asociado al mapa resultante del
+		proceso de generación. \\
+		\hline
+		
+		Probabilidades de clasificación &
+		Distribución de las probabilidades
+		estimadas para los niveles bajo,
+		medio y alto. \\
+		\hline
+		
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\begin{nota}
+	La confianza presentada corresponde a la estimación
+	del modelo para el mapa evaluado. Una confianza del
+	100\,\% no representa una precisión general del
+	modelo del 100\,\%, ni garantiza por sí sola la
+	calidad del escenario generado.
+\end{nota}
+
+\subsection{Comparación entre niveles de complejidad}
+
+Para observar las diferencias entre los niveles
+de complejidad, se generaron tres escenarios de
+tipo mazmorra, manteniendo las dimensiones,
+la semilla de entrada y la escala de visualización.
+
+Los parámetros utilizados fueron los siguientes:
+
+\begin{table}[H]
+	\centering
+	\caption{Configuración del ejemplo comparativo}
+	\label{tab:configuracion_comparacion_metricas}
+	\begin{tabularx}{\textwidth}{|p{5cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Parámetro} &
+		\textbf{Valor} \\
+		\hline
+		
+		Tipo de mapa & Mazmorra \\
+		\hline
+		
+		Ancho & 50 celdas \\
+		\hline
+		
+		Alto & 35 celdas \\
+		\hline
+		
+		Semilla de entrada & 539989 \\
+		\hline
+		
+		Algoritmo & Autómatas celulares \\
+		\hline
+		
+		Escala de visualización & 16 píxeles \\
+		\hline
+		
+		Complejidad solicitada & Bajo, medio y alto \\
+		\hline
+		
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+\subsubsection{Complejidad baja}
+
+El escenario de complejidad baja, presentado
+anteriormente en la
+Figura~\ref{fig:metricas_mazmorra_bajo},
+registra una accesibilidad del 77,6\,\% y una
+densidad de obstáculos del 22,4\,\%.
+
+En este ejemplo se observa una mayor disponibilidad
+de espacios transitables y una menor presencia
+de obstáculos.
+
+El componente de aprendizaje automático clasifica
+el escenario en el nivel bajo, coincidiendo con
+la complejidad solicitada.
+
+\subsubsection{Complejidad media}
+
+La Figura~\ref{fig:metricas_mazmorra_medio}
+presenta los resultados correspondientes al
+nivel de complejidad medio.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{05_metricas_mazmorra_medio.png}
+	\caption{Evaluación de una mazmorra de
+		complejidad media}
+	\label{fig:metricas_mazmorra_medio}
+	\fuentepropia
+\end{figure}
+
+El escenario registra una accesibilidad del
+59,4\,\% y una densidad de obstáculos del
+40,6\,\%.
+
+En comparación con el escenario anterior,
+se observa una mayor presencia de muros y
+una reducción del espacio transitable.
+
+La clasificación obtenida corresponde al
+nivel medio.
+
+\subsubsection{Complejidad alta}
+
+La Figura~\ref{fig:metricas_mazmorra_alto}
+presenta los resultados correspondientes al
+nivel de complejidad alto.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{05_metricas_mazmorra_alto.png}
+	\caption{Evaluación de una mazmorra de
+		complejidad alta}
+	\label{fig:metricas_mazmorra_alto}
+	\fuentepropia
+\end{figure}
+
+El escenario registra una accesibilidad del
+46,1\,\% y una densidad de obstáculos del
+53,9\,\%.
+
+En este ejemplo se observa una mayor proporción
+de muros y una menor disponibilidad de espacios
+transitables respecto a los niveles anteriores.
+
+La clasificación obtenida corresponde al
+nivel alto.
+
+\subsubsection{Resumen comparativo}
+
+El Cuadro~\ref{tab:comparacion_niveles_metricas}
+consolida los principales resultados obtenidos
+durante la generación de los tres escenarios.
+
+\begin{table}[H]
+	\centering
+	\caption{Comparación de métricas por nivel
+		de complejidad}
+	\label{tab:comparacion_niveles_metricas}
+	\small
+	\begin{tabularx}{\textwidth}{
+			|X|p{2.3cm}|p{2.3cm}|p{2.3cm}|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Indicador} &
+		\textbf{Bajo} &
+		\textbf{Medio} &
+		\textbf{Alto} \\
+		\hline
+		
+		Accesibilidad &
+		77,6\,\% & 59,4\,\% & 46,1\,\% \\
+		\hline
+		
+		Densidad de obstáculos &
+		22,4\,\% & 40,6\,\% & 53,9\,\% \\
+		\hline
+		
+		Mayor región conectada &
+		100\,\% & 100\,\% & 100\,\% \\
+		\hline
+		
+		Regiones conectadas &
+		1 & 1 & 1 \\
+		\hline
+		
+		Densidad de objetos &
+		24,5\,\% & 41,8\,\% & 55,0\,\% \\
+		\hline
+		
+		Tipos de terreno &
+		1 & 1 & 1 \\
+		\hline
+		
+		Tipos de objetos &
+		3 & 3 & 3 \\
+		\hline
+		
+		Solapamientos inválidos &
+		0 & 0 & 0 \\
+		\hline
+		
+		Complejidad predicha &
+		Bajo & Medio & Alto \\
+		\hline
+		
+		Confianza &
+		100\,\% & 100\,\% & 100\,\% \\
+		\hline
+		
+		Semilla resultante &
+		539993 & 539989 & 539991 \\
+		\hline
+		
+		Tiempo de generación (ms) &
+		4.958,89 & 4.189,06 & 3.984,68 \\
+		\hline
+		
+	\end{tabularx}
+	\fuentepropia
+\end{table}
+
+Los resultados permiten observar que, para los
+escenarios utilizados en este ejemplo, el incremento
+del nivel de complejidad está acompañado por una
+reducción de la accesibilidad y un aumento de la
+densidad de obstáculos.
+
+Asimismo, los tres escenarios mantienen una única
+región transitable conectada y no presentan
+solapamientos inválidos según los indicadores
+mostrados por la aplicación.
+
+\begin{nota}
+	La semilla del mapa resultante puede diferir de
+	la semilla ingresada por el usuario, debido a que
+	la generación adaptativa evalúa diferentes
+	candidatos y selecciona el que mejor se ajusta
+	a la complejidad solicitada.
+\end{nota}
+
+\subsection{Consideraciones para interpretar
+	los resultados}
+
+Durante la consulta de las métricas, se recomienda
+tener en cuenta las siguientes consideraciones:
+
+\begin{itemize}
+	\item Comparar mapas del mismo tipo de terreno
+	y dimensiones cuando se desee observar el
+	efecto del nivel de complejidad.
+	
+	\item Consultar conjuntamente la representación
+	visual, los indicadores y la clasificación
+	obtenida.
+	
+	\item Verificar la semilla resultante cuando
+	se desee identificar el escenario generado.
+	
+	\item No interpretar los indicadores ausentes
+	como valores iguales a cero.
+	
+	\item Considerar que los tiempos de generación
+	pueden variar según las condiciones de
+	ejecución y la disponibilidad del servicio.
+	
+	\item Tener presente que la clasificación
+	de complejidad constituye una estimación
+	del modelo de aprendizaje automático.
+\end{itemize}
+
+Los resultados presentados en esta sección tienen
+un propósito ilustrativo y permiten orientar al
+usuario en la interpretación de las funcionalidades
+de evaluación disponibles en Rhyzome. No constituyen
+una validación estadística del modelo.
+
+\FloatBarrier
