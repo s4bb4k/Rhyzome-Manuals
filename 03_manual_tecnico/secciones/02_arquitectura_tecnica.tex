@@ -1,0 +1,427 @@
+% !TeX root = ../main.tex
+
+\section{Arquitectura técnica}
+\label{sec:arquitectura_tecnica}
+
+La arquitectura de Rhyzome V2 se fundamenta en la separación 
+de responsabilidades entre los componentes de presentación, 
+aplicación, dominio, aprendizaje automático e infraestructura.
+
+El sistema utiliza una arquitectura cliente-servidor, en la 
+cual la interfaz web se comunica con los servicios de generación 
+procedural mediante una API REST y utiliza servicios externos 
+para la autenticación y persistencia de información.
+
+Esta organización facilita el mantenimiento de los componentes, 
+la identificación de problemas y la incorporación de mejoras 
+sin modificar innecesariamente otras partes del sistema.
+
+\subsection{Arquitectura general}
+
+La Figura~\ref{fig:arquitectura_componentes} presenta la 
+arquitectura de componentes de Rhyzome V2, identificando las 
+responsabilidades de cada capa y las relaciones existentes 
+entre los componentes del sistema.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{arquitectura_componentes.png}
+	\caption{Arquitectura de componentes de Rhyzome V2}
+	\label{fig:arquitectura_componentes}
+	\fuentepropia
+\end{figure}
+
+La arquitectura está organizada en cinco grupos principales 
+de responsabilidades:
+
+\begin{itemize}
+	\item \textbf{Capa de presentación:} responsable de la 
+	interacción con el usuario, configuración de parámetros, 
+	visualización, gestión y exportación de mapas.
+	
+	\item \textbf{Capa de aplicación:} responsable de recibir 
+	las solicitudes, validar los parámetros y coordinar los 
+	servicios de generación y evaluación.
+	
+	\item \textbf{Capa de dominio:} contiene la lógica de 
+	generación procedural, las reglas asociadas a cada bioma 
+	y los mecanismos de evaluación estructural.
+	
+	\item \textbf{Componente inteligente:} responsable de la 
+	extracción de características, clasificación de complejidad 
+	y obtención de probabilidades mediante modelos de 
+	aprendizaje automático.
+	
+	\item \textbf{Capa de infraestructura:} proporciona los 
+	servicios de autenticación, persistencia y acceso a los 
+	artefactos utilizados por los modelos entrenados.
+\end{itemize}
+
+Esta separación permite identificar los componentes que deben 
+ser intervenidos dependiendo del tipo de modificación o 
+incidencia presentada.
+
+\subsection{Componentes del sistema}
+
+El Cuadro~\ref{tab:componentes_sistema} describe los principales 
+componentes de software y sus responsabilidades dentro de la 
+arquitectura.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes principales de Rhyzome V2}
+	\label{tab:componentes_sistema}
+	
+	\begin{tabularx}{\textwidth}{|p{4cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Componente} &
+		\textbf{Responsabilidad} \\
+		\hline
+		
+		Dashboard &
+		Configuración de parámetros y ejecución de solicitudes 
+		de generación de mapas. \\
+		\hline
+		
+		MapRendererV2 &
+		Representación gráfica de los escenarios generados 
+		mediante elementos de terreno y objetos. \\
+		\hline
+		
+		MyMaps &
+		Consulta y gestión de los mapas almacenados por 
+		el usuario. \\
+		\hline
+		
+		AuthProvider &
+		Administración del estado de autenticación y de 
+		las sesiones del usuario. \\
+		\hline
+		
+		API REST &
+		Recepción de solicitudes HTTP y exposición de los 
+		servicios del backend. \\
+		\hline
+		
+		Servicio de generación adaptativa &
+		Coordinación de la generación, evaluación y selección 
+		de mapas candidatos. \\
+		\hline
+		
+		Motor procedural V2 &
+		Construcción de mapas mediante algoritmos procedurales 
+		y reglas específicas para cada bioma. \\
+		\hline
+		
+		Evaluación estructural &
+		Obtención de métricas asociadas a las características 
+		del mapa generado. \\
+		\hline
+		
+		Clasificador de complejidad &
+		Predicción del nivel de complejidad mediante modelos 
+		de aprendizaje automático. \\
+		\hline
+		
+		Supabase Auth &
+		Gestión de autenticación y sesiones de usuario. \\
+		\hline
+		
+		PostgreSQL &
+		Persistencia de la información correspondiente a 
+		perfiles de usuario y mapas almacenados. \\
+		\hline
+		
+	\end{tabularx}
+	
+	\fuentepropia
+\end{table}
+
+\subsection{Tecnologías utilizadas}
+
+Rhyzome integra diferentes tecnologías de desarrollo web, 
+procesamiento de información, aprendizaje automático y 
+servicios en la nube.
+
+El Cuadro~\ref{tab:tecnologias_sistema} presenta las principales 
+tecnologías utilizadas y su propósito dentro del sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Tecnologías utilizadas en Rhyzome V2}
+	\label{tab:tecnologias_sistema}
+	
+	\begin{tabularx}{\textwidth}{
+			|p{3cm}|p{3.5cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Categoría} &
+		\textbf{Tecnología} &
+		\textbf{Propósito} \\
+		\hline
+		
+		Frontend &
+		React &
+		Construcción de la interfaz de usuario. \\
+		\hline
+		
+		Frontend &
+		Vite &
+		Desarrollo y compilación de la aplicación web. \\
+		\hline
+		
+		Presentación &
+		Tailwind CSS &
+		Definición de estilos y componentes visuales. \\
+		\hline
+		
+		Backend &
+		Python &
+		Implementación de la lógica de procesamiento 
+		y generación procedural. \\
+		\hline
+		
+		Backend &
+		Flask &
+		Implementación de los servicios REST. \\
+		\hline
+		
+		Procesamiento &
+		NumPy &
+		Manipulación de estructuras numéricas y matrices. \\
+		\hline
+		
+		Machine Learning &
+		Scikit-learn &
+		Clasificación de la complejidad de los mapas. \\
+		\hline
+		
+		Machine Learning &
+		Joblib &
+		Serialización y carga de modelos entrenados. \\
+		\hline
+		
+		Persistencia &
+		PostgreSQL &
+		Almacenamiento de información del sistema. \\
+		\hline
+		
+		Autenticación &
+		Supabase Auth &
+		Gestión de usuarios y sesiones. \\
+		\hline
+		
+		Infraestructura &
+		Render &
+		Alojamiento y ejecución del backend. \\
+		\hline
+		
+		Infraestructura &
+		Vercel &
+		Alojamiento de la aplicación frontend. \\
+		\hline
+		
+		Control de versiones &
+		Git y GitHub &
+		Administración de los repositorios de código fuente. \\
+		\hline
+		
+		Integración continua &
+		GitHub Actions &
+		Automatización de verificaciones del código fuente. \\
+		\hline
+		
+	\end{tabularx}
+	
+	\fuentepropia
+\end{table}
+
+Las versiones específicas de las dependencias deben consultarse 
+en los archivos de configuración de los repositorios del 
+backend y frontend, así como en el manual de instalación 
+y configuración RHY-MAN-01.
+
+\subsection{Comunicación entre componentes}
+
+La comunicación entre los componentes del sistema se realiza 
+mediante interfaces que permiten mantener separadas las 
+responsabilidades de presentación, procesamiento y persistencia.
+
+\subsubsection{Comunicación entre frontend y backend}
+
+El frontend envía solicitudes HTTP a los servicios REST 
+implementados en Flask, utilizando el formato JSON para 
+el intercambio de información.
+
+Durante una solicitud de generación de mapas se realiza 
+el siguiente proceso:
+
+\begin{enumerate}
+	\item El usuario configura los parámetros de generación 
+	desde la interfaz web.
+	
+	\item El frontend construye y envía la solicitud al backend.
+	
+	\item La API REST recibe y valida los parámetros.
+	
+	\item El servicio de generación coordina la construcción 
+	de los mapas candidatos.
+	
+	\item Los candidatos son evaluados mediante métricas 
+	estructurales y modelos de aprendizaje automático.
+	
+	\item El servicio selecciona el candidato que mejor 
+	se ajusta al nivel de complejidad solicitado.
+	
+	\item El backend retorna el resultado en formato JSON.
+	
+	\item El frontend representa gráficamente el mapa y 
+	presenta la información de evaluación disponible.
+\end{enumerate}
+
+\subsubsection{Comunicación con Supabase}
+
+El frontend utiliza los servicios proporcionados por Supabase 
+para realizar las operaciones relacionadas con la autenticación 
+y persistencia de información.
+
+Las principales operaciones comprenden:
+
+\begin{itemize}
+	\item Registro e inicio de sesión de usuarios.
+	\item Administración de sesiones.
+	\item Recuperación de contraseña.
+	\item Almacenamiento de mapas generados.
+	\item Consulta de mapas almacenados.
+	\item Eliminación de mapas.
+\end{itemize}
+
+El acceso a estos servicios debe realizarse utilizando los 
+mecanismos de autenticación y autorización correspondientes, 
+evitando la exposición de credenciales privilegiadas en 
+el código del frontend.
+
+\subsubsection{Integración del componente inteligente}
+
+El componente inteligente se encuentra integrado en el 
+backend y utiliza artefactos previamente entrenados para 
+realizar la clasificación de complejidad.
+
+Los modelos serializados y sus archivos de configuración 
+son utilizados durante la evaluación de los mapas candidatos.
+
+El resultado de la clasificación y las probabilidades 
+obtenidas permiten orientar la selección del mapa que mejor 
+se ajusta a la complejidad solicitada por el usuario.
+
+El proceso de inferencia no requiere realizar nuevamente 
+el entrenamiento de los modelos durante cada solicitud 
+de generación.
+
+\subsection{Arquitectura de despliegue}
+
+La infraestructura de Rhyzome V2 se encuentra distribuida 
+entre diferentes servicios en la nube, separando el 
+alojamiento de la aplicación web, la ejecución del backend 
+y los servicios de autenticación y persistencia.
+
+La Figura~\ref{fig:arquitectura_despliegue} presenta la 
+distribución de los componentes y las relaciones entre 
+los ambientes de desarrollo, control de versiones y 
+ejecución del sistema.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{arquitectura_despliegue.png}
+	\caption{Arquitectura de despliegue de Rhyzome V2}
+	\label{fig:arquitectura_despliegue}
+	\fuentepropia
+\end{figure}
+
+El Cuadro~\ref{tab:distribucion_servicios} describe la 
+distribución de los servicios que conforman la infraestructura 
+del sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Distribución de los servicios de infraestructura}
+	\label{tab:distribucion_servicios}
+	
+	\begin{tabularx}{\textwidth}{
+			|p{3cm}|p{3cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Entorno} &
+		\textbf{Servicio} &
+		\textbf{Responsabilidad} \\
+		\hline
+		
+		Cliente &
+		Navegador web &
+		Ejecución de la interfaz y acceso a las 
+		funcionalidades del sistema. \\
+		\hline
+		
+		Frontend &
+		Vercel &
+		Distribución de los archivos compilados de 
+		la aplicación web. \\
+		\hline
+		
+		Backend &
+		Render &
+		Ejecución de la API REST, motor procedural 
+		y componente de aprendizaje automático. \\
+		\hline
+		
+		Autenticación &
+		Supabase Auth &
+		Administración de usuarios y sesiones. \\
+		\hline
+		
+		Persistencia &
+		Supabase PostgreSQL &
+		Almacenamiento de perfiles y mapas. \\
+		\hline
+		
+		Desarrollo &
+		Ambiente local &
+		Implementación, modificación y verificación 
+		de los componentes de software. \\
+		\hline
+		
+		Repositorios &
+		GitHub &
+		Almacenamiento y control de versiones del 
+		código fuente. \\
+		\hline
+		
+		Integración continua &
+		GitHub Actions &
+		Ejecución automatizada de verificaciones 
+		sobre los repositorios. \\
+		\hline
+		
+	\end{tabularx}
+	
+	\fuentepropia
+\end{table}
+
+La distribución de los componentes en servicios independientes 
+facilita la identificación de incidencias relacionadas con 
+la interfaz, el procesamiento, la autenticación o la 
+persistencia de información.
+
+Ante una modificación del sistema, el responsable técnico 
+debe identificar el componente afectado, realizar las 
+verificaciones correspondientes y publicar los cambios 
+en el servicio asociado.
+
+Los procedimientos específicos de configuración, despliegue 
+y mantenimiento se describen en las secciones posteriores 
+del presente manual.
+
+\FloatBarrier

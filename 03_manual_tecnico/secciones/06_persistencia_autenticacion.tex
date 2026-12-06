@@ -1,0 +1,930 @@
+
+\section{Persistencia y autenticación}
+\label{sec:persistencia_autenticacion}
+
+\FloatBarrier
+
+La persistencia de información y la gestión de usuarios de Rhyzome
+se implementan mediante Supabase, plataforma que proporciona
+servicios de autenticación y almacenamiento de datos sobre
+PostgreSQL.
+
+La integración permite administrar las cuentas de usuario,
+gestionar las sesiones de acceso y conservar los mapas generados
+por cada usuario, incluyendo sus parámetros de generación,
+métricas y datos asociados.
+
+En esta sección se describe el modelo de persistencia, las
+restricciones de integridad, las políticas de seguridad y los
+componentes responsables de la integración con Supabase.
+
+% ============================================================
+\subsection{Integración con Supabase}
+\label{subsec:integracion_supabase}
+
+Supabase constituye el componente externo encargado de la
+autenticación y persistencia de información de Rhyzome.
+
+La aplicación frontend establece comunicación con Supabase
+mediante su biblioteca cliente, permitiendo gestionar las
+sesiones de usuario y realizar operaciones sobre los mapas
+almacenados.
+
+La Tabla~\ref{tab:componentes_supabase} presenta los principales
+componentes utilizados en esta integración.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes de integración con Supabase}
+	\label{tab:componentes_supabase}
+	\small
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Componente} & \textbf{Responsabilidad} \\
+		\hline
+		Supabase Auth &
+		Gestión de usuarios, autenticación, sesiones y
+		recuperación de contraseña. \\
+		\hline
+		PostgreSQL &
+		Almacenamiento persistente de los mapas generados
+		por los usuarios. \\
+		\hline
+		Row Level Security (RLS) &
+		Control de acceso a los registros almacenados
+		según la identidad del usuario autenticado. \\
+		\hline
+		Supabase Client &
+		Comunicación entre la aplicación y los servicios
+		proporcionados por Supabase. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La separación entre los servicios de generación procedural
+y los servicios de persistencia permite mantener
+independientes las responsabilidades del sistema.
+
+El backend se encarga principalmente de la generación y
+evaluación de mapas, mientras que Supabase proporciona
+los mecanismos necesarios para la gestión de usuarios
+y el almacenamiento de sus resultados.
+
+% ============================================================
+\subsection{Modelo de persistencia}
+\label{subsec:modelo_persistencia}
+
+La información de los mapas generados se almacena en la
+tabla \texttt{maps}, perteneciente al esquema
+\texttt{public} de PostgreSQL.
+
+Cada registro representa un mapa almacenado por un usuario
+e incluye información descriptiva, parámetros de generación,
+la representación matricial del escenario y datos asociados
+a su evaluación.
+
+\subsubsection{Diccionario de datos}
+
+La Tabla~\ref{tab:diccionario_maps} presenta la estructura
+de la tabla \texttt{maps}, obtenida mediante la consulta
+de los metadatos de la base de datos desplegada.
+
+\begin{table}[H]
+	\centering
+	\caption{Diccionario de datos de la tabla maps}
+	\label{tab:diccionario_maps}
+	\small
+	\begin{tabular}{|p{3.3cm}|p{2.2cm}|p{1.7cm}|p{6cm}|}
+		\hline
+		\textbf{Campo} &
+		\textbf{Tipo} &
+		\textbf{Nulo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{id} &
+		UUID & No &
+		Identificador único del mapa. \\
+		\hline
+		\texttt{user\_id} &
+		UUID & No &
+		Identificador del usuario propietario. \\
+		\hline
+		\texttt{name} &
+		TEXT & No &
+		Nombre asignado al mapa. \\
+		\hline
+		\texttt{map\_type} &
+		TEXT & No &
+		Tipo de terreno generado. \\
+		\hline
+		\texttt{algorithm} &
+		TEXT & No &
+		Identificador del algoritmo de generación. \\
+		\hline
+		\texttt{width} &
+		INTEGER & No &
+		Anchura del mapa en celdas. \\
+		\hline
+		\texttt{height} &
+		INTEGER & No &
+		Altura del mapa en celdas. \\
+		\hline
+		\texttt{seed} &
+		BIGINT & No &
+		Semilla asociada al proceso de generación. \\
+		\hline
+		\texttt{complexity} &
+		TEXT & No &
+		Nivel de complejidad almacenado. \\
+		\hline
+		\texttt{tile\_size} &
+		INTEGER & No &
+		Tamaño de representación de las celdas. \\
+		\hline
+		\texttt{matrix} &
+		JSONB & No &
+		Representación matricial del mapa. \\
+		\hline
+		\texttt{metrics} &
+		JSONB & Sí &
+		Métricas calculadas durante la evaluación. \\
+		\hline
+		\texttt{generation\_data} &
+		JSONB & Sí &
+		Información complementaria de generación. \\
+		\hline
+		\texttt{generator\_version} &
+		TEXT & Sí &
+		Versión registrada del generador. \\
+		\hline
+		\texttt{created\_at} &
+		TIMESTAMPTZ & No &
+		Fecha y hora de creación del registro. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El uso del tipo de dato JSONB permite almacenar estructuras
+de información cuya composición puede variar según el
+algoritmo, el tipo de terreno y los resultados obtenidos
+durante la generación.
+
+Esta decisión facilita la evolución de los datos asociados
+a los mapas sin requerir modificaciones frecuentes en la
+estructura relacional de la tabla.
+
+\subsubsection{Valores predeterminados}
+
+La Tabla~\ref{tab:valores_default_maps} presenta los campos
+que disponen de valores predeterminados en la base de datos.
+
+\begin{table}[H]
+	\centering
+	\caption{Valores predeterminados de la tabla maps}
+	\label{tab:valores_default_maps}
+	\small
+	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
+		\hline
+		\textbf{Campo} &
+		\textbf{Valor predeterminado} &
+		\textbf{Propósito} \\
+		\hline
+		\texttt{id} &
+		\texttt{gen\_random\_uuid()} &
+		Generación automática del identificador. \\
+		\hline
+		\texttt{tile\_size} &
+		16 &
+		Tamaño predeterminado de las celdas. \\
+		\hline
+		\texttt{generator\_version} &
+		1.0 &
+		Valor predeterminado de la versión registrada. \\
+		\hline
+		\texttt{created\_at} &
+		\texttt{now()} &
+		Registro automático de la fecha y hora. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Los valores predeterminados se aplican cuando la operación
+de inserción no proporciona explícitamente un valor para
+el campo correspondiente.
+
+\subsubsection{Restricciones de integridad}
+
+La tabla \texttt{maps} incorpora restricciones destinadas
+a preservar la integridad de la información almacenada.
+
+La Tabla~\ref{tab:restricciones_maps} presenta las
+restricciones identificadas en la base de datos.
+
+\begin{table}[H]
+	\centering
+	\caption{Restricciones de integridad de la tabla maps}
+	\label{tab:restricciones_maps}
+	\small
+	\begin{tabular}{|p{4.8cm}|p{2.5cm}|p{6cm}|}
+		\hline
+		\textbf{Restricción} &
+		\textbf{Tipo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{maps\_pkey} &
+		PRIMARY KEY &
+		Identificador único del mapa mediante el campo
+		\texttt{id}. \\
+		\hline
+		\texttt{maps\_user\_id\_fkey} &
+		FOREIGN KEY &
+		Relación con el identificador del usuario
+		registrado en \texttt{auth.users}. \\
+		\hline
+		\texttt{maps\_algorithm\_check} &
+		CHECK &
+		Permite los valores \texttt{perlin} y
+		\texttt{cellular}. \\
+		\hline
+		\texttt{maps\_complexity\_check} &
+		CHECK &
+		Permite los valores \texttt{low},
+		\texttt{medium} y \texttt{high}. \\
+		\hline
+		\texttt{maps\_dimensions\_check} &
+		CHECK &
+		Anchura y altura mayores que cero. \\
+		\hline
+		\texttt{maps\_map\_type\_check} &
+		CHECK &
+		Permite bosque, desierto, ciudad y mazmorra. \\
+		\hline
+		\texttt{maps\_tile\_size\_check} &
+		CHECK &
+		Tamaño de celda mayor que cero. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las restricciones asociadas a los campos de tipo texto
+utilizan la función \texttt{lower()}, permitiendo validar
+los valores independientemente de su combinación de
+mayúsculas y minúsculas.
+
+La relación entre la tabla \texttt{maps} y la tabla
+\texttt{auth.users} se establece mediante el campo
+\texttt{user\_id}.
+
+Esta relación incorpora la cláusula
+\texttt{ON DELETE CASCADE}, por lo que la eliminación
+de un usuario implica la eliminación automática de
+los mapas asociados a su cuenta.
+
+Desde el punto de vista del mantenimiento, esta
+característica debe considerarse antes de ejecutar
+operaciones administrativas de eliminación de usuarios.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Seguridad y control de acceso}
+\label{subsec:seguridad_persistencia}
+
+El control de acceso a los registros almacenados se
+implementa mediante Row Level Security (RLS), mecanismo
+de PostgreSQL que permite establecer condiciones de
+acceso sobre las filas de una tabla.
+
+La consulta realizada sobre los metadatos de PostgreSQL
+confirmó que RLS se encuentra habilitado en la tabla
+\texttt{public.maps}.
+
+\begin{table}[H]
+	\centering
+	\caption{Estado de seguridad a nivel de fila}
+	\label{tab:estado_rls}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Propiedad} & \textbf{Valor} \\
+		\hline
+		Esquema & \texttt{public} \\
+		\hline
+		Tabla & \texttt{maps} \\
+		\hline
+		Row Level Security & Habilitado \\
+		\hline
+		Valor de configuración &
+		\texttt{rowsecurity = true} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Políticas de acceso}
+
+La configuración implementada establece tres políticas
+de acceso aplicables al rol \texttt{authenticated}.
+
+Estas políticas utilizan la función \texttt{auth.uid()}
+para identificar al usuario autenticado y verificar
+su correspondencia con el propietario del registro.
+
+\begin{table}[H]
+	\centering
+	\caption{Políticas RLS de la tabla maps}
+	\label{tab:politicas_rls}
+	\small
+	\begin{tabular}{|p{4.5cm}|p{2cm}|p{3cm}|p{3.8cm}|}
+		\hline
+		\textbf{Política} &
+		\textbf{Operación} &
+		\textbf{Rol} &
+		\textbf{Condición} \\
+		\hline
+		Users can read own maps &
+		SELECT &
+		authenticated &
+		\texttt{auth.uid()} =
+		\texttt{user\_id} \\
+		\hline
+		Users can insert own maps &
+		INSERT &
+		authenticated &
+		\texttt{auth.uid()} =
+		\texttt{user\_id} \\
+		\hline
+		Users can delete own maps &
+		DELETE &
+		authenticated &
+		\texttt{auth.uid()} =
+		\texttt{user\_id} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las tres políticas son de tipo permisivo
+(\texttt{PERMISSIVE}).
+
+Las operaciones de consulta y eliminación utilizan
+la expresión de seguridad asociada a la cláusula
+\texttt{USING}, mientras que la operación de inserción
+utiliza la cláusula \texttt{WITH CHECK}.
+
+De esta manera, las políticas restringen las operaciones
+a los registros asociados con la identidad del usuario
+autenticado.
+
+\subsubsection{Comportamiento esperado del control de acceso}
+
+La Tabla~\ref{tab:comportamiento_rls} presenta el
+comportamiento esperado para los usuarios ordinarios
+de la aplicación, de acuerdo con las políticas
+configuradas.
+
+\begin{table}[H]
+	\centering
+	\caption{Comportamiento esperado de las políticas RLS}
+	\label{tab:comportamiento_rls}
+	\small
+	\begin{tabular}{|p{10cm}|p{4cm}|}
+		\hline
+		\textbf{Operación} &
+		\textbf{Resultado esperado} \\
+		\hline
+		Consultar mapas propios & Permitido \\
+		\hline
+		Insertar mapas propios & Permitido \\
+		\hline
+		Eliminar mapas propios & Permitido \\
+		\hline
+		Consultar mapas de otros usuarios & Restringido \\
+		\hline
+		Insertar mapas a nombre de otro usuario & Restringido \\
+		\hline
+		Eliminar mapas de otros usuarios & Restringido \\
+		\hline
+		Actualizar mapas existentes & Restringido \\
+		\hline
+		Acceder sin autenticación & Restringido \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Los resultados anteriores corresponden al comportamiento
+esperado a partir de la configuración de las políticas
+y no constituyen resultados de pruebas de ejecución.
+
+La configuración actual no incorpora una política
+específica para la operación \texttt{UPDATE}. Por
+consiguiente, la actualización de registros existentes
+no está autorizada mediante las políticas RLS
+identificadas para los usuarios ordinarios.
+
+Los roles administrativos o servicios con privilegios
+especiales pueden presentar un comportamiento diferente,
+por lo que sus credenciales deben mantenerse protegidas.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Gestión de autenticación}
+\label{subsec:gestion_autenticacion}
+
+La gestión de autenticación se realiza mediante
+Supabase Auth, utilizando el correo electrónico
+y la contraseña como mecanismo de identificación
+de los usuarios.
+
+La aplicación frontend incorpora componentes para
+el registro, inicio de sesión, cierre de sesión,
+recuperación de contraseña y protección de las
+rutas privadas.
+
+\subsubsection{Configuración del proveedor de correo electrónico}
+
+La configuración del proveedor Email se administra
+desde el panel de autenticación de Supabase.
+
+Este componente permite establecer las condiciones
+de registro de usuarios, confirmación del correo
+electrónico y requisitos asociados a las contraseñas.
+
+La Figura~\ref{fig:tecnico_proveedor_email} presenta
+la configuración del proveedor de correo electrónico
+correspondiente al ambiente documentado.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{persistencia_autenticacion/03_proveedor_email.png}
+		\caption{Configuración del proveedor Email en Supabase}
+		\label{fig:tecnico_proveedor_email}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+Cualquier modificación de estas opciones debe considerar
+su impacto sobre el registro, inicio de sesión y
+recuperación de cuentas de usuario.
+
+\subsubsection{Componentes de autenticación del frontend}
+
+La Tabla~\ref{tab:componentes_autenticacion_frontend}
+presenta los principales archivos relacionados con
+la autenticación en el repositorio frontend.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes de autenticación del frontend}
+	\label{tab:componentes_autenticacion_frontend}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Responsabilidad} \\
+		\hline
+		\texttt{supabase.js} &
+		Configuración del cliente de Supabase. \\
+		\hline
+		\texttt{AuthContext.jsx} &
+		Administración del estado de autenticación
+		y sesión del usuario. \\
+		\hline
+		\texttt{ProtectedRoute.jsx} &
+		Restricción de acceso a las rutas privadas. \\
+		\hline
+		\texttt{Login.jsx} &
+		Interfaz de inicio de sesión. \\
+		\hline
+		\texttt{Register.jsx} &
+		Interfaz de registro de usuarios. \\
+		\hline
+		\texttt{ForgotPassword.jsx} &
+		Solicitud de recuperación de contraseña. \\
+		\hline
+		\texttt{ResetPassword.jsx} &
+		Interfaz de establecimiento de una nueva
+		contraseña. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La centralización del estado de autenticación facilita
+el acceso a la información de sesión desde los
+componentes de la aplicación.
+
+\subsubsection{Protección de rutas}
+
+La aplicación diferencia las rutas públicas de
+aquellas que requieren una sesión autenticada.
+
+La Tabla~\ref{tab:rutas_autenticacion} presenta las
+principales rutas asociadas a este mecanismo.
+
+\begin{table}[H]
+	\centering
+	\caption{Clasificación de rutas del frontend}
+	\label{tab:rutas_autenticacion}
+	\small
+	\begin{tabular}{|p{4cm}|p{3cm}|p{7cm}|}
+		\hline
+		\textbf{Ruta} &
+		\textbf{Acceso} &
+		\textbf{Funcionalidad} \\
+		\hline
+		\texttt{/} &
+		Público &
+		Inicio de sesión. \\
+		\hline
+		\texttt{/register} &
+		Público &
+		Registro de usuarios. \\
+		\hline
+		\texttt{/forgot-password} &
+		Público &
+		Solicitud de recuperación de contraseña. \\
+		\hline
+		\texttt{/reset-password} &
+		Público &
+		Restablecimiento de contraseña. \\
+		\hline
+		\texttt{/dashboard} &
+		Privado &
+		Generación y evaluación de mapas. \\
+		\hline
+		\texttt{/maps} &
+		Privado &
+		Consulta de mapas almacenados. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La protección de rutas del frontend constituye un
+mecanismo de control de navegación.
+
+La seguridad de los registros persistidos se
+complementa mediante las políticas RLS configuradas
+directamente en la base de datos, evitando depender
+exclusivamente de las restricciones de la interfaz.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Recuperación de contraseña}
+\label{subsec:recuperacion_contrasena}
+
+Rhyzome incorpora un mecanismo de recuperación de
+contraseña que permite a los usuarios restablecer
+sus credenciales mediante los servicios de
+Supabase Auth.
+
+El flujo general de recuperación comprende las
+siguientes actividades:
+
+\begin{enumerate}
+	\item El usuario accede a la opción de recuperación
+	de contraseña.
+	
+	\item La aplicación solicita el correo electrónico
+	asociado a la cuenta.
+	
+	\item Se realiza una solicitud de recuperación
+	mediante Supabase Auth.
+	
+	\item Supabase gestiona el envío del enlace de
+	recuperación al correo electrónico correspondiente.
+	
+	\item El usuario accede al enlace y es dirigido
+	a la aplicación.
+	
+	\item La aplicación presenta la interfaz de
+	establecimiento de una nueva contraseña.
+	
+	\item Supabase procesa la actualización de las
+	credenciales del usuario cuando la solicitud
+	es válida.
+\end{enumerate}
+
+\subsubsection{Configuración de URLs de autenticación}
+
+Supabase permite configurar la dirección principal
+de la aplicación mediante la propiedad
+\texttt{Site URL}, así como las direcciones
+autorizadas mediante \texttt{Redirect URLs}.
+
+Esta configuración es relevante para los procesos
+de autenticación que requieren redirigir al usuario
+hacia la aplicación, incluyendo la recuperación
+de contraseña.
+
+La Figura~\ref{fig:tecnico_urls_autenticacion}
+presenta la configuración de URLs correspondiente
+al proyecto de Supabase.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{persistencia_autenticacion/04_configuracion_urls.png}
+		\caption{Configuración de URLs de autenticación en Supabase}
+		\label{fig:tecnico_urls_autenticacion}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+Ante modificaciones en los dominios de despliegue,
+se debe verificar la configuración de las direcciones
+autorizadas y su correspondencia con las rutas
+implementadas en el frontend.
+
+% ============================================================
+\subsection{Persistencia de mapas}
+\label{subsec:persistencia_mapas}
+
+La persistencia de mapas permite conservar los
+resultados obtenidos durante el proceso de generación
+procedural y recuperarlos posteriormente desde la
+sección Mis Mapas.
+
+Las operaciones de almacenamiento se gestionan
+desde el frontend mediante el servicio
+\texttt{mapsStorage.js}, ubicado en el directorio
+\texttt{src/services/}.
+
+Este servicio establece comunicación con Supabase
+para realizar las operaciones sobre la tabla
+\texttt{maps}.
+
+\subsubsection{Almacenamiento de mapas}
+
+El proceso general de almacenamiento comprende
+las siguientes actividades:
+
+\begin{enumerate}
+	\item El usuario genera un mapa mediante las
+	funcionalidades disponibles en Rhyzome.
+	
+	\item La aplicación obtiene la representación
+	del mapa, sus parámetros y los resultados
+	asociados a la generación.
+	
+	\item El usuario solicita almacenar el mapa.
+	
+	\item La aplicación prepara el registro que
+	será enviado a Supabase.
+	
+	\item Se incorpora el identificador del
+	usuario autenticado.
+	
+	\item Supabase verifica las políticas de
+	acceso y las restricciones de integridad.
+	
+	\item Si la operación es válida, el registro
+	se almacena en la tabla \texttt{maps}.
+\end{enumerate}
+
+\subsubsection{Normalización de datos}
+
+La información utilizada durante la generación
+procedural debe mantener compatibilidad con las
+restricciones establecidas en la base de datos.
+
+En particular, la representación de los niveles
+de complejidad utilizados por la aplicación
+requiere considerar los valores admitidos por
+la tabla \texttt{maps}.
+
+\begin{table}[H]
+	\centering
+	\caption{Correspondencia de niveles de complejidad}
+	\label{tab:normalizacion_complejidad}
+	\small
+	\begin{tabular}{|p{7cm}|p{7cm}|}
+		\hline
+		\textbf{Complejidad de generación} &
+		\textbf{Valor admitido en persistencia} \\
+		\hline
+		Bajo & \texttt{low} \\
+		\hline
+		Medio & \texttt{medium} \\
+		\hline
+		Alto & \texttt{high} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Esta correspondencia permite mantener la
+compatibilidad entre los valores empleados
+durante la generación y las restricciones
+de integridad de la base de datos.
+
+Asimismo, el campo \texttt{algorithm} debe
+conservar un identificador compatible con
+los valores permitidos por la tabla.
+
+La incorporación de nuevos algoritmos o
+representaciones de complejidad requiere
+revisar tanto el servicio de persistencia
+como las restricciones existentes.
+
+\subsubsection{Consulta y eliminación de mapas}
+
+La sección Mis Mapas permite recuperar los
+registros asociados al usuario autenticado.
+
+La política RLS correspondiente a la operación
+\texttt{SELECT} restringe el acceso a los
+mapas cuyo campo \texttt{user\_id} coincide
+con la identidad del usuario.
+
+De manera equivalente, la política asociada
+a la operación \texttt{DELETE} restringe la
+eliminación a los registros pertenecientes
+al usuario autenticado.
+
+La Tabla~\ref{tab:componentes_persistencia_frontend}
+presenta los principales componentes asociados
+a estas funcionalidades.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes frontend asociados a la persistencia}
+	\label{tab:componentes_persistencia_frontend}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Responsabilidad} \\
+		\hline
+		\texttt{supabase.js} &
+		Inicialización del cliente de Supabase. \\
+		\hline
+		\texttt{mapsStorage.js} &
+		Gestión de las operaciones de persistencia
+		de mapas. \\
+		\hline
+		\texttt{AuthContext.jsx} &
+		Disponibilidad del estado de autenticación. \\
+		\hline
+		\texttt{Dashboard.jsx} &
+		Interacción con las funcionalidades de
+		generación y almacenamiento. \\
+		\hline
+		\texttt{MyMaps.jsx} &
+		Interfaz de consulta y gestión de mapas
+		almacenados. \\
+		\hline
+		\texttt{MapHistory.jsx} &
+		Presentación del historial de mapas. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Consideraciones de mantenimiento}
+\label{subsec:mantenimiento_persistencia}
+
+El mantenimiento de los componentes de autenticación
+y persistencia requiere conservar la compatibilidad
+entre la aplicación, las restricciones de la base
+de datos y las políticas de seguridad configuradas.
+
+La Tabla~\ref{tab:mantenimiento_supabase} presenta
+las principales consideraciones que deben tenerse
+en cuenta durante la evolución del sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Consideraciones de mantenimiento de Supabase}
+	\label{tab:mantenimiento_supabase}
+	\small
+	\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+		\hline
+		\textbf{Elemento} &
+		\textbf{Consideración} \\
+		\hline
+		Credenciales &
+		Evitar la exposición de claves privadas,
+		tokens y credenciales administrativas
+		en el código fuente o documentación. \\
+		\hline
+		Políticas RLS &
+		Verificar que las nuevas operaciones
+		mantengan el aislamiento de información
+		entre usuarios. \\
+		\hline
+		Esquema de datos &
+		Evaluar el impacto de las modificaciones
+		sobre los registros existentes y los
+		servicios de persistencia. \\
+		\hline
+		Restricciones de integridad &
+		Revisar los valores admitidos cuando se
+		incorporen nuevos algoritmos, terrenos
+		o niveles de complejidad. \\
+		\hline
+		URLs de autenticación &
+		Actualizar las direcciones autorizadas
+		cuando se modifiquen los dominios
+		de despliegue. \\
+		\hline
+		Eliminación de usuarios &
+		Considerar la eliminación en cascada
+		de los mapas asociados a la cuenta. \\
+		\hline
+		Versionamiento del generador &
+		Mantener una identificación consistente
+		de la versión utilizada durante la
+		generación y persistencia. \\
+		\hline
+		Respaldo de información &
+		Establecer mecanismos de respaldo
+		antes de realizar modificaciones
+		estructurales o administrativas. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Durante la revisión de la estructura de la base
+de datos se identificó que el campo
+\texttt{generator\_version} conserva el valor
+predeterminado \texttt{1.0}.
+
+Este valor debe revisarse durante futuras
+actividades de mantenimiento para determinar
+su correspondencia con la versión del
+generador implementado y garantizar la
+trazabilidad de los mapas almacenados.
+
+La modificación de este campo requiere considerar
+la compatibilidad con los registros existentes
+y los servicios responsables de su persistencia.
+
+% ============================================================
+\subsection{Evidencias de configuración}
+\label{subsec:evidencias_persistencia}
+
+La estructura de persistencia y las políticas
+de seguridad descritas en esta sección fueron
+identificadas mediante consultas de solo lectura
+sobre los metadatos de PostgreSQL.
+
+Los resultados obtenidos se conservan en formato
+JSON dentro del repositorio de documentación
+técnica, permitiendo consultar la configuración
+utilizada como referencia durante la elaboración
+del manual.
+
+\begin{table}[H]
+	\centering
+	\caption{Evidencias técnicas de persistencia y autenticación}
+	\label{tab:evidencias_persistencia}
+	\small
+	\begin{tabular}{|p{7.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{Archivo de evidencia} &
+		\textbf{Contenido} \\
+		\hline
+		\texttt{01\_estructura\_tabla\_maps.json} &
+		Estructura y tipos de datos de la tabla. \\
+		\hline
+		\texttt{02\_restricciones\_tabla\_maps.json} &
+		Restricciones de integridad y relaciones. \\
+		\hline
+		\texttt{03\_estado\_rls.json} &
+		Estado de habilitación de RLS. \\
+		\hline
+		\texttt{04\_politicas\_rls.json} &
+		Políticas de seguridad configuradas. \\
+		\hline
+		\texttt{03\_proveedor\_email.png} &
+		Configuración del proveedor de autenticación. \\
+		\hline
+		\texttt{04\_configuracion\_urls.png} &
+		Configuración de URLs de autenticación. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Los archivos JSON se encuentran en el directorio
+\texttt{evidencias/persistencia\_autenticacion/},
+mientras que las capturas se conservan en el
+directorio \texttt{imagenes/persistencia\_autenticacion/}
+del manual técnico.
+
+Estas evidencias constituyen una referencia para
+las actividades de revisión, mantenimiento y
+evolución de la configuración del sistema.
+
+\FloatBarrier

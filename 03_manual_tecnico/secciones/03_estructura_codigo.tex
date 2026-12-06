@@ -1,0 +1,437 @@
+\section{Estructura del código fuente}
+\label{sec:estructura_codigo}
+
+El código fuente de Rhyzome se encuentra organizado en dos
+repositorios independientes, correspondientes al backend y al
+frontend de la aplicación. Esta separación facilita el
+mantenimiento, la evolución de los componentes, la ejecución
+de pruebas y el despliegue independiente de cada servicio.
+
+En esta sección se describe la organización de los directorios,
+las responsabilidades de los módulos principales y la ubicación
+de los componentes relevantes para el mantenimiento del sistema.
+
+\subsection{Organización de los repositorios}
+
+La Tabla~\ref{tab:repositorios_codigo} presenta los repositorios
+que contienen el código fuente de la aplicación.
+
+\begin{table}[H]
+	\centering
+	\caption{Repositorios de código fuente de Rhyzome}
+	\label{tab:repositorios_codigo}
+	\begin{tabular}{|p{0.28\textwidth}|p{0.62\textwidth}|}
+		\hline
+		\textbf{Repositorio} & \textbf{Responsabilidad} \\
+		\hline
+		Rhyzome-Back &
+		Implementación de la API REST, algoritmos de generación
+		procedural, evaluación de mapas, integración de modelos
+		de aprendizaje automático y servicios de autenticación. \\
+		\hline
+		Rhyzome-Front &
+		Implementación de la interfaz de usuario, visualización
+		de mapas, gestión de sesiones, comunicación con la API
+		y persistencia de mapas mediante Supabase. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Cada repositorio dispone de sus propios archivos de configuración,
+dependencias, pruebas automatizadas y flujos de integración
+continua.
+
+\subsection{Estructura del backend}
+\label{subsec:estructura_backend}
+
+El backend se encuentra desarrollado en Python mediante el
+framework Flask. Su organización separa las rutas de la API,
+los algoritmos de generación procedural, los servicios de
+aplicación y los componentes asociados a la experimentación
+con aprendizaje automático.
+
+La siguiente estructura presenta los directorios y archivos
+principales del repositorio, omitiendo archivos temporales,
+dependencias instaladas, reportes generados y el contenido
+individual de los conjuntos de datos.
+
+\begin{verbatim}
+	Rhyzome-Back/
+	|-- .github/
+	|   `-- workflows/
+	|-- application/
+	|   |-- generators/
+	|   |-- routes/
+	|   |-- services/
+	|   `-- v2/
+	|       |-- experiments/
+	|       |-- generators/
+	|       |-- routes/
+	|       `-- services/
+	|-- docs/
+	|-- experiment/
+	|   |-- artifacts/
+	|   `-- dataset/
+	|-- services/
+	|-- tests/
+	|   |-- integration/
+	|   |-- unit/
+	|   `-- v2/
+	|-- app.py
+	|-- supabase_client.py
+	|-- requirements.txt
+	|-- requirements-dev.txt
+	|-- pytest.ini
+	`-- README.md
+\end{verbatim}
+
+\subsubsection{Responsabilidad de los componentes}
+
+La Tabla~\ref{tab:componentes_backend} describe las
+responsabilidades de los principales componentes del backend.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes principales del backend}
+	\label{tab:componentes_backend}
+	\begin{tabular}{|p{0.35\textwidth}|p{0.55\textwidth}|}
+		\hline
+		\textbf{Componente} & \textbf{Responsabilidad} \\
+		\hline
+		\texttt{app.py} &
+		Punto de entrada de la aplicación Flask.
+		Configura CORS, registra los Blueprints y define
+		el servicio de verificación de disponibilidad. \\
+		\hline
+		\texttt{application/generators/} &
+		Implementaciones de los algoritmos de Perlin Noise
+		y autómatas celulares de la implementación previa. \\
+		\hline
+		\texttt{application/routes/} &
+		Definición de rutas de autenticación, generación
+		de mapas y consulta de experimentos. \\
+		\hline
+		\texttt{application/services/} &
+		Servicios de generación adaptativa, evaluación,
+		extracción de características y entrenamiento
+		de modelos. \\
+		\hline
+		\texttt{application/v2/} &
+		Implementación de los componentes específicos
+		de la segunda versión del generador. \\
+		\hline
+		\texttt{experiment/} &
+		Conjuntos de datos, resultados y artefactos
+		asociados a la experimentación con aprendizaje
+		automático de la implementación previa. \\
+		\hline
+		\texttt{services/} &
+		Servicios asociados a la autenticación. \\
+		\hline
+		\texttt{supabase\_client.py} &
+		Componente de conexión con Supabase desde
+		el backend. \\
+		\hline
+		\texttt{tests/} &
+		Pruebas unitarias, de integración y específicas
+		de la segunda versión del sistema. \\
+		\hline
+		\texttt{requirements.txt} &
+		Dependencias requeridas para la ejecución
+		del backend. \\
+		\hline
+		\texttt{requirements-dev.txt} &
+		Dependencias utilizadas durante el desarrollo
+		y las pruebas. \\
+		\hline
+		\texttt{.github/workflows/} &
+		Configuración de los flujos automatizados
+		de integración continua. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Organización de la implementación V2}
+
+El directorio \texttt{application/v2/} contiene los componentes
+específicos de la segunda versión del generador procedural.
+Esta organización permite diferenciar los servicios de la V2
+de las implementaciones anteriores que permanecen en el
+repositorio.
+
+\begin{verbatim}
+	application/v2/
+	|-- experiments/
+	|   |-- results/
+	|   |-- generate_dataset.py
+	|   |-- train_models.py
+	|   `-- validate_model_integration.py
+	|-- generators/
+	|   |-- optimized.py
+	|   `-- semantic.py
+	|-- routes/
+	|   `-- map_routes.py
+	`-- services/
+	|-- adaptive_service.py
+	|-- complexity_profiles.py
+	|-- connectivity.py
+	|-- map_service.py
+	|-- metrics.py
+	`-- ml_adapter.py
+\end{verbatim}
+
+Los componentes de esta implementación comprenden la generación
+de mapas, la definición de perfiles de complejidad, el análisis
+de conectividad, el cálculo de métricas y la integración del
+modelo de aprendizaje automático.
+
+La aplicación Flask registra las rutas de esta implementación
+bajo el prefijo \texttt{/api/v2/maps}, manteniendo también
+las rutas correspondientes a la implementación anterior.
+
+Para realizar modificaciones relacionadas con la generación
+procedural de la V2, se recomienda identificar inicialmente
+los componentes de este directorio y revisar sus dependencias
+con los servicios compartidos del backend.
+
+\subsection{Estructura del frontend}
+\label{subsec:estructura_frontend}
+
+El frontend se encuentra desarrollado mediante React y Vite.
+Su código fuente se organiza por funcionalidades, componentes
+reutilizables, servicios de comunicación y utilidades de
+visualización.
+
+Esta organización permite separar la gestión de la interfaz
+de usuario de la comunicación con los servicios externos y
+facilita la localización de los componentes asociados a cada
+funcionalidad.
+
+La estructura simplificada del repositorio se presenta a
+continuación.
+
+\begin{verbatim}
+	Rhyzome-Front/
+	|-- .github/
+	|   `-- workflows/
+	|-- public/
+	|-- src/
+	|   |-- components/
+	|   |-- features/
+	|   |   |-- auth/
+	|   |   |   |-- components/
+	|   |   |   |-- context/
+	|   |   |   `-- pages/
+	|   |   |-- dashboard/
+	|   |   |   `-- pages/
+	|   |   `-- maps/
+	|   |       `-- pages/
+	|   |-- lib/
+	|   |-- services/
+	|   |-- utils/
+	|   |-- App.jsx
+	|   `-- main.jsx
+	|-- tests/
+	|   |-- auth/
+	|   |-- integration/
+	|   `-- unit/
+	|-- package.json
+	|-- package-lock.json
+	|-- eslint.config.js
+	|-- vite.config.js
+	|-- vercel.json
+	`-- README.md
+\end{verbatim}
+
+\subsubsection{Responsabilidad de los componentes}
+
+La Tabla~\ref{tab:componentes_frontend} describe los
+principales componentes que conforman el frontend.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes principales del frontend}
+	\label{tab:componentes_frontend}
+	\begin{tabular}{|p{0.35\textwidth}|p{0.55\textwidth}|}
+		\hline
+		\textbf{Componente} & \textbf{Responsabilidad} \\
+		\hline
+		\texttt{src/main.jsx} &
+		Punto de entrada de la aplicación React. \\
+		\hline
+		\texttt{src/App.jsx} &
+		Configuración de rutas públicas y protegidas,
+		contexto de autenticación y notificaciones globales. \\
+		\hline
+		\texttt{src/components/} &
+		Componentes reutilizables para la visualización
+		de mapas, métricas, leyendas, estados de generación
+		y mensajes de error. \\
+		\hline
+		\texttt{src/features/auth/} &
+		Funcionalidades de inicio de sesión, registro,
+		recuperación de contraseña y protección de rutas. \\
+		\hline
+		\texttt{src/features/dashboard/} &
+		Interfaz principal de configuración y generación
+		de mapas. \\
+		\hline
+		\texttt{src/features/maps/} &
+		Interfaz asociada a la consulta de mapas
+		almacenados por el usuario. \\
+		\hline
+		\texttt{src/lib/} &
+		Configuración del cliente de Supabase. \\
+		\hline
+		\texttt{src/services/} &
+		Comunicación con la API REST y operaciones
+		de persistencia de mapas. \\
+		\hline
+		\texttt{src/utils/} &
+		Utilidades para la resolución de elementos
+		gráficos y recursos asociados a los terrenos. \\
+		\hline
+		\texttt{public/} &
+		Recursos estáticos de acceso público. \\
+		\hline
+		\texttt{tests/} &
+		Pruebas automatizadas de componentes, formularios,
+		autenticación y servicios. \\
+		\hline
+		\texttt{package.json} &
+		Dependencias y comandos de ejecución,
+		compilación y pruebas. \\
+		\hline
+		\texttt{vite.config.js} &
+		Configuración de las herramientas de desarrollo
+		y compilación de la aplicación. \\
+		\hline
+		\texttt{vercel.json} &
+		Configuración asociada al despliegue en Vercel. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Localización de componentes críticos}
+\label{subsec:componentes_criticos}
+
+Para facilitar las actividades de mantenimiento correctivo
+y evolutivo, se identifican los archivos que deben revisarse
+según la funcionalidad que se requiera modificar.
+
+La Tabla~\ref{tab:componentes_criticos_backend} presenta
+los componentes relevantes del backend. Las rutas indicadas
+son relativas al directorio \texttt{application/v2/}.
+
+\begin{table}[H]
+	\centering
+	\caption{Localización de componentes críticos del backend}
+	\label{tab:componentes_criticos_backend}
+	\begin{tabular}{|p{0.38\textwidth}|p{0.52\textwidth}|}
+		\hline
+		\textbf{Funcionalidad} & \textbf{Archivo} \\
+		\hline
+		Rutas de generación V2 &
+		\texttt{routes/map\_routes.py} \\
+		\hline
+		Generación procedural &
+		\texttt{services/map\_service.py} \\
+		\hline
+		Generación adaptativa &
+		\texttt{services/adaptive\_service.py} \\
+		\hline
+		Algoritmos de generación &
+		\texttt{generators/optimized.py}
+		
+		\texttt{generators/semantic.py} \\
+		\hline
+		Perfiles de complejidad &
+		\texttt{services/complexity\_profiles.py} \\
+		\hline
+		Evaluación de conectividad &
+		\texttt{services/connectivity.py} \\
+		\hline
+		Cálculo de métricas &
+		\texttt{services/metrics.py} \\
+		\hline
+		Integración del modelo de IA &
+		\texttt{services/ml\_adapter.py} \\
+		\hline
+		Entrenamiento del modelo &
+		\texttt{experiments/train\_models.py} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Por su parte, la Tabla~\ref{tab:componentes_criticos_frontend}
+presenta los archivos relevantes del frontend. Las rutas
+indicadas son relativas al directorio \texttt{src/}.
+
+\begin{table}[H]
+	\centering
+	\caption{Localización de componentes críticos del frontend}
+	\label{tab:componentes_criticos_frontend}
+	\begin{tabular}{|p{0.30\textwidth}|p{0.60\textwidth}|}
+		\hline
+		\textbf{Funcionalidad} & \textbf{Archivo} \\
+		\hline
+		Configuración de rutas &
+		\texttt{App.jsx} \\
+		\hline
+		Gestión de sesión &
+		\texttt{features/auth/context/}
+		
+		\texttt{AuthContext.jsx} \\
+		\hline
+		Protección de rutas &
+		\texttt{features/auth/components/}
+		
+		\texttt{ProtectedRoute.jsx} \\
+		\hline
+		Interfaz de generación &
+		\texttt{features/dashboard/pages/}
+		
+		\texttt{Dashboard.jsx} \\
+		\hline
+		Consulta de mapas &
+		\texttt{features/maps/pages/MyMaps.jsx} \\
+		\hline
+		Comunicación con la API &
+		\texttt{services/api.js}
+		
+		\texttt{services/mapsApi.js} \\
+		\hline
+		Persistencia de mapas &
+		\texttt{services/mapsStorage.js} \\
+		\hline
+		Renderizado de mapas V2 &
+		\texttt{components/MapRendererV2.jsx} \\
+		\hline
+		Leyenda de mapas V2 &
+		\texttt{components/MapLegendV2.jsx} \\
+		\hline
+		Visualización de métricas &
+		\texttt{components/MapMetricsPanel.jsx} \\
+		\hline
+		Configuración de Supabase &
+		\texttt{lib/supabase.js} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Antes de modificar cualquiera de estos componentes, se recomienda
+revisar sus dependencias, verificar el contrato de comunicación
+entre el frontend y el backend y ejecutar las pruebas automatizadas
+correspondientes.
+
+En particular, las modificaciones relacionadas con la generación
+procedural, la extracción de características o los modelos de
+aprendizaje automático requieren verificar la compatibilidad
+entre los servicios de generación y los artefactos entrenados.
+
+La descripción detallada de los servicios de la API, los
+algoritmos de generación y la integración del modelo de
+aprendizaje automático se desarrolla en las siguientes
+secciones del presente manual.
+
+\FloatBarrier

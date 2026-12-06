@@ -1,0 +1,138 @@
+% !TeX root = ../main.tex
+
+\section{Introducción}
+\label{sec:introduccion}
+
+Rhyzome es un prototipo de software orientado a la generación 
+procedural de mapas bidimensionales para videojuegos, mediante 
+la integración de algoritmos de generación procedural y técnicas 
+de aprendizaje automático (\textit{Machine Learning}).
+
+El presente manual técnico y de mantenimiento describe la 
+estructura interna del sistema, sus componentes de software, 
+los servicios utilizados, los mecanismos de integración y los 
+procedimientos necesarios para facilitar su mantenimiento y 
+evolución.
+
+Este documento corresponde a la versión V2 de Rhyzome y forma 
+parte de la documentación técnica desarrollada en el marco del 
+proyecto académico.
+
+\subsection{Objetivo}
+
+Proporcionar una guía técnica que facilite la comprensión, 
+administración, mantenimiento y evolución del sistema Rhyzome, 
+documentando su arquitectura, estructura de código fuente, 
+servicios, componentes de generación procedural y aprendizaje 
+automático, así como las prácticas de despliegue y control 
+de versiones.
+
+\subsection{Alcance}
+
+El presente manual comprende los siguientes aspectos técnicos 
+del sistema:
+
+\begin{itemize}
+	\item Arquitectura técnica y componentes de software.
+	
+	\item Organización y estructura del código fuente del 
+	backend y frontend.
+	
+	\item Servicios y contratos de comunicación mediante 
+	API REST.
+	
+	\item Algoritmos de generación procedural de mapas.
+	
+	\item Integración de los modelos de aprendizaje automático 
+	y generación adaptativa.
+	
+	\item Mecanismos de persistencia y autenticación.
+	
+	\item Configuración y despliegue de los servicios en 
+	ambientes locales y en la nube.
+	
+	\item Pruebas de software, integración continua y control 
+	de versiones.
+	
+	\item Procedimientos y recomendaciones para el 
+	mantenimiento del sistema.
+\end{itemize}
+
+El documento se centra en la versión implementada del sistema 
+y no contempla funcionalidades futuras que no formen parte 
+del alcance de Rhyzome.
+
+Los procedimientos detallados de instalación y las instrucciones 
+de uso de la aplicación se encuentran documentados en los 
+manuales complementarios.
+
+\subsection{Público objetivo}
+
+Este manual está dirigido a:
+
+\begin{itemize}
+	\item Desarrolladores de software responsables del 
+	mantenimiento y evolución de Rhyzome.
+	
+	\item Personal técnico encargado de la configuración 
+	y administración de los servicios.
+	
+	\item Estudiantes e investigadores interesados en la 
+	generación procedural de mapas y la integración de 
+	técnicas de aprendizaje automático.
+	
+	\item Evaluadores académicos interesados en comprender 
+	la implementación técnica del proyecto.
+\end{itemize}
+
+Se recomienda contar con conocimientos básicos de programación, 
+desarrollo de aplicaciones web, servicios REST, control de 
+versiones con Git y fundamentos de aprendizaje automático.
+
+\subsection{Documentación complementaria}
+
+El manual técnico y de mantenimiento forma parte del conjunto 
+de documentos elaborados para Rhyzome.
+
+El Cuadro~\ref{tab:documentacion_complementaria} presenta los 
+manuales que conforman la documentación del sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Documentación complementaria de Rhyzome}
+	\label{tab:documentacion_complementaria}
+	
+	\begin{tabularx}{\textwidth}{
+			|p{2.5cm}|p{4cm}|X|}
+		\hline
+		\rowcolor{gray!15}
+		\textbf{Código} &
+		\textbf{Documento} &
+		\textbf{Propósito} \\
+		\hline
+		
+		RHY-MAN-01 &
+		Manual de instalación y configuración &
+		Describe los requisitos, procedimientos de instalación, 
+		configuración y verificación del sistema en un ambiente 
+		de desarrollo local. \\
+		\hline
+		
+		RHY-MAN-02 &
+		Manual de usuario &
+		Describe las funcionalidades de la aplicación y los 
+		procedimientos para su utilización. \\
+		\hline
+		
+		RHY-MAN-03 &
+		Manual técnico y de mantenimiento &
+		Describe la arquitectura, implementación, integración 
+		de componentes y mantenimiento del sistema. \\
+		\hline
+		
+	\end{tabularx}
+	
+	\fuentepropia
+\end{table}
+
+\FloatBarrier

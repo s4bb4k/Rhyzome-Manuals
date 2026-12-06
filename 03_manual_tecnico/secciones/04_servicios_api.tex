@@ -1,0 +1,903 @@
+\section{Servicios de la API}
+\label{sec:servicios_api}
+
+El backend de Rhyzome expone una interfaz de programación
+de aplicaciones basada en servicios REST, mediante la cual
+se proporcionan las funcionalidades de generación procedural,
+generación adaptativa, evaluación de mapas y consulta de
+resultados experimentales.
+
+La API se encuentra implementada mediante Flask y utiliza
+el formato JSON para el intercambio de información entre
+los componentes del sistema.
+
+En esta sección se documentan los servicios disponibles,
+los parámetros de entrada, las estructuras de respuesta
+y las consideraciones necesarias para su consumo y
+mantenimiento.
+
+\subsection{Generalidades de la API}
+\label{subsec:generalidades_api}
+
+La API puede ser utilizada desde el ambiente de desarrollo
+local o desde el servicio desplegado en Render. La selección
+del ambiente se realiza mediante la configuración de la
+URL base utilizada por el cliente.
+
+La Tabla~\ref{tab:ambientes_api} presenta las direcciones
+correspondientes a los ambientes disponibles.
+
+\begin{table}[H]
+	\centering
+	\caption{Ambientes de ejecución de la API}
+	\label{tab:ambientes_api}
+	\begin{tabular}{|p{0.25\textwidth}|p{0.65\textwidth}|}
+		\hline
+		\textbf{Ambiente} & \textbf{URL base} \\
+		\hline
+		Desarrollo local &
+		\url{http://localhost:5000} \\
+		\hline
+		Despliegue en Render &
+		\url{https://rhyzome-back.onrender.com} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las solicitudes que requieren el envío de parámetros
+utilizan el encabezado HTTP
+\texttt{Content-Type: application/json}.
+
+El backend conserva las rutas correspondientes a la
+implementación inicial del sistema y proporciona un
+prefijo independiente para los servicios de generación
+de la segunda versión.
+
+Los servicios de generación V2 se encuentran disponibles
+bajo el prefijo \texttt{/api/v2/maps}, mientras que los
+servicios de la implementación anterior permanecen bajo
+el prefijo \texttt{/api/maps}.
+
+\subsubsection{Verificación de disponibilidad}
+
+El endpoint \texttt{/api/health} permite verificar que
+la aplicación Flask se encuentra disponible y puede
+responder solicitudes HTTP.
+
+Este servicio no requiere parámetros de entrada y
+retorna una respuesta JSON con el estado de la aplicación.
+
+\begin{verbatim}
+	GET /api/health
+\end{verbatim}
+
+La estructura de respuesta definida por el servicio es:
+
+\begin{verbatim}
+	{
+		"status": "ok",
+		"service": "rhizome-api"
+	}
+\end{verbatim}
+
+La Figura~\ref{fig:api_health} presenta la evidencia
+de ejecución del servicio en el ambiente desplegado
+en Render.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]
+	{imagenes/01_health.png}
+	\caption{Consulta del estado de disponibilidad
+		de la API en Render}
+	\label{fig:api_health}
+\end{figure}
+
+Esta verificación permite comprobar la disponibilidad
+del servicio HTTP, aunque no constituye por sí sola
+una validación del funcionamiento de los generadores,
+los modelos de aprendizaje automático o los servicios
+externos.
+
+\FloatBarrier
+
+\subsection{Catálogo de servicios}
+\label{subsec:catalogo_servicios_api}
+
+Los servicios del backend se encuentran organizados
+mediante Blueprints de Flask, los cuales permiten
+agrupar las rutas según su responsabilidad funcional.
+
+La Tabla~\ref{tab:endpoints_v2} presenta los servicios
+principales asociados a la versión actual del sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Servicios principales de la API}
+	\label{tab:endpoints_v2}
+	\begin{tabular}{|p{0.10\textwidth}|
+			p{0.42\textwidth}|
+			p{0.38\textwidth}|}
+		\hline
+		\textbf{Método} &
+		\textbf{Endpoint} &
+		\textbf{Descripción} \\
+		\hline
+		GET &
+		\texttt{/api/health} &
+		Verifica la disponibilidad de la API. \\
+		\hline
+		POST &
+		\texttt{/api/v2/maps/}
+		\newline
+		\texttt{generate} &
+		Genera un mapa semántico mediante los
+		componentes de la V2. \\
+		\hline
+		POST &
+		\texttt{/api/v2/maps/}
+		\newline
+		\texttt{generate-adaptive} &
+		Genera múltiples candidatos y selecciona
+		un mapa según la complejidad solicitada. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Adicionalmente, el backend conserva servicios de
+generación, evaluación, autenticación y consulta
+experimental correspondientes a otros componentes
+del proyecto.
+
+La Tabla~\ref{tab:endpoints_complementarios} presenta
+estos servicios con fines de referencia técnica.
+
+\begin{table}[H]
+	\centering
+	\caption{Servicios complementarios del backend}
+	\label{tab:endpoints_complementarios}
+	\begin{tabular}{|p{0.10\textwidth}|
+			p{0.42\textwidth}|
+			p{0.38\textwidth}|}
+		\hline
+		\textbf{Método} &
+		\textbf{Endpoint} &
+		\textbf{Descripción} \\
+		\hline
+		POST &
+		\texttt{/api/maps/generate} &
+		Generación procedural de la V1. \\
+		\hline
+		POST &
+		\texttt{/api/maps/evaluate} &
+		Evaluación de matrices binarias. \\
+		\hline
+		POST &
+		\texttt{/api/maps/}
+		\newline
+		\texttt{generate-adaptive} &
+		Generación adaptativa de la V1. \\
+		\hline
+		GET &
+		\texttt{/api/experiment} &
+		Consulta de resultados y artefactos
+		del experimento inicial. \\
+		\hline
+		GET &
+		\texttt{/api/experiment/maps} &
+		Consulta paginada de mapas del
+		conjunto de datos experimental. \\
+		\hline
+		GET &
+		\texttt{/api/experiment/maps/}
+		\newline
+		\texttt{\{map\_id\}} &
+		Consulta de un mapa experimental
+		mediante su identificador. \\
+		\hline
+		POST &
+		\texttt{/api/auth/login} &
+		Servicio de inicio de sesión
+		implementado en el backend. \\
+		\hline
+		POST &
+		\texttt{/api/auth/register} &
+		Servicio de registro de usuarios
+		implementado en el backend. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La existencia de estos servicios no implica que todos
+sean consumidos directamente por la interfaz actual.
+El frontend utiliza principalmente el servicio de
+generación adaptativa V2 y realiza las operaciones
+de autenticación y persistencia mediante Supabase.
+
+Los servicios experimentales dependen de la disponibilidad
+de los conjuntos de datos y artefactos correspondientes
+en el ambiente de ejecución.
+
+\FloatBarrier
+
+\subsection{Servicio de generación procedural V2}
+\label{subsec:api_generacion_procedural}
+
+El servicio de generación procedural permite construir
+un mapa bidimensional compuesto por capas semánticas,
+a partir de los parámetros proporcionados por el cliente.
+
+La ruta correspondiente a este servicio es:
+
+\begin{verbatim}
+	POST /api/v2/maps/generate
+\end{verbatim}
+
+Su implementación se encuentra en el módulo
+\texttt{application/v2/routes/map\_routes.py},
+el cual delega el procesamiento al servicio
+\texttt{map\_service.py}.
+
+\subsubsection{Parámetros de entrada}
+
+La Tabla~\ref{tab:parametros_generacion_v2} describe
+los parámetros admitidos por el servicio.
+
+\begin{table}[H]
+	\centering
+	\caption{Parámetros de generación procedural V2}
+	\label{tab:parametros_generacion_v2}
+	\begin{tabular}{|p{0.25\textwidth}|
+			p{0.15\textwidth}|
+			p{0.50\textwidth}|}
+		\hline
+		\textbf{Parámetro} &
+		\textbf{Tipo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{terrain\_type} &
+		Cadena &
+		Tipo de terreno: bosque, desierto,
+		ciudad o mazmorra. Por defecto: bosque. \\
+		\hline
+		\texttt{width} &
+		Entero &
+		Anchura del mapa. Rango de 10 a 200.
+		Por defecto: 50. \\
+		\hline
+		\texttt{height} &
+		Entero &
+		Altura del mapa. Rango de 10 a 200.
+		Por defecto: 35. \\
+		\hline
+		\texttt{seed} &
+		Entero &
+		Semilla de generación entre 0 y
+		2147483647. Si se omite, se genera
+		automáticamente. \\
+		\hline
+		\texttt{variant} &
+		Cadena &
+		Variante del generador: A o B.
+		Por defecto: B. \\
+		\hline
+		\texttt{complexity} &
+		Cadena &
+		Perfil experimental de complejidad:
+		bajo, medio o alto. Es opcional. \\
+		\hline
+		\texttt{include\_ml} &
+		Booleano &
+		Habilita la predicción de complejidad
+		mediante aprendizaje automático.
+		Por defecto: false. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El servicio admite representaciones textuales de
+números enteros para los parámetros numéricos,
+siempre que cumplan las validaciones establecidas.
+
+\subsubsection{Ejemplo de solicitud}
+
+El siguiente ejemplo corresponde a la configuración
+utilizada en la colección de Postman para generar
+un mapa de tipo bosque, mediante la variante B
+y con la predicción de complejidad habilitada.
+
+\begin{verbatim}
+	{
+		"terrain_type": "bosque",
+		"width": 50,
+		"height": 35,
+		"seed": 12345,
+		"variant": "B",
+		"include_ml": true
+	}
+\end{verbatim}
+
+La Figura~\ref{fig:api_generate_v2} presenta la
+ejecución de esta solicitud en el ambiente local.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{imagenes/02_generate_v2.png}
+		\caption{Consumo del servicio de generación
+			procedural V2 mediante Postman}
+		\label{fig:api_generate_v2}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Estructura de respuesta}
+
+El servicio retorna un objeto JSON que contiene
+la configuración del mapa generado, sus capas
+semánticas, las métricas estructurales y, cuando
+se solicita, la predicción de complejidad.
+
+La Tabla~\ref{tab:respuesta_generacion_v2} describe
+los campos principales de la respuesta.
+
+\begin{table}[H]
+	\centering
+	\caption{Campos principales de la respuesta
+		de generación V2}
+	\label{tab:respuesta_generacion_v2}
+	\begin{tabular}{|p{0.35\textwidth}|
+			p{0.55\textwidth}|}
+		\hline
+		\textbf{Campo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{status} &
+		Estado de la operación. \\
+		\hline
+		\texttt{version} &
+		Versión del generador utilizado. \\
+		\hline
+		\texttt{schema\_version} &
+		Identificador de la versión del
+		esquema de respuesta. \\
+		\hline
+		\texttt{variant} &
+		Variante de generación aplicada. \\
+		\hline
+		\texttt{terrain\_type} &
+		Tipo de terreno generado. \\
+		\hline
+		\texttt{seed} &
+		Semilla utilizada durante la generación. \\
+		\hline
+		\texttt{dimensions} &
+		Dimensiones del mapa generado. \\
+		\hline
+		\texttt{terrain\_catalog} &
+		Catálogo de identificadores de terreno. \\
+		\hline
+		\texttt{object\_catalog} &
+		Catálogo de identificadores de objetos. \\
+		\hline
+		\texttt{layers} &
+		Capas semánticas que conforman el mapa. \\
+		\hline
+		\texttt{metrics} &
+		Métricas estructurales calculadas. \\
+		\hline
+		\texttt{repaired\_cells} &
+		Número de celdas reparadas durante
+		el proceso de generación. \\
+		\hline
+		\texttt{generation\_profile} &
+		Información del perfil experimental,
+		cuando se solicita una complejidad. \\
+		\hline
+		\texttt{ml} &
+		Resultado de la predicción de complejidad,
+		cuando se habilita el componente ML. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+A diferencia de la implementación inicial, la V2
+representa los mapas mediante tres capas independientes:
+
+\begin{itemize}
+	\item \texttt{terrain}: representa los elementos
+	que conforman la superficie del mapa.
+	
+	\item \texttt{objects}: representa los objetos
+	distribuidos sobre el terreno.
+	
+	\item \texttt{collision}: representa la información
+	asociada a la transitabilidad y las colisiones.
+\end{itemize}
+
+Cada capa se representa mediante una matriz bidimensional
+de valores enteros, cuyas dimensiones corresponden a
+la anchura y altura solicitadas.
+
+Esta separación permite que el frontend interprete
+los elementos del mapa de manera diferenciada durante
+su visualización.
+
+\FloatBarrier
+
+\subsection{Servicio de generación adaptativa V2}
+\label{subsec:api_generacion_adaptativa}
+
+El servicio de generación adaptativa permite construir
+múltiples mapas candidatos y seleccionar aquel que
+presenta una mejor correspondencia con el nivel de
+complejidad solicitado por el usuario.
+
+La ruta correspondiente a este servicio es:
+
+\begin{verbatim}
+	POST /api/v2/maps/generate-adaptive
+\end{verbatim}
+
+Su implementación se encuentra en el módulo
+\texttt{adaptive\_service.py}, el cual reutiliza
+el servicio de generación procedural y ejecuta
+la predicción de complejidad para cada candidato.
+
+\subsubsection{Parámetros de entrada}
+
+El servicio utiliza los parámetros de generación
+procedural descritos anteriormente, incorporando
+las condiciones adicionales presentadas en la
+Tabla~\ref{tab:parametros_adaptativa_v2}.
+
+\begin{table}[H]
+	\centering
+	\caption{Condiciones adicionales de la
+		generación adaptativa V2}
+	\label{tab:parametros_adaptativa_v2}
+	\begin{tabular}{|p{0.25\textwidth}|
+			p{0.15\textwidth}|
+			p{0.50\textwidth}|}
+		\hline
+		\textbf{Parámetro} &
+		\textbf{Tipo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{complexity} &
+		Cadena &
+		Complejidad objetivo. Es obligatorio
+		y admite los valores bajo, medio y alto. \\
+		\hline
+		\texttt{attempts} &
+		Entero &
+		Número de candidatos que se generan.
+		Rango de 1 a 50. Por defecto: 10. \\
+		\hline
+		\texttt{include\_ml} &
+		Booleano &
+		La predicción se habilita obligatoriamente.
+		Si se proporciona el parámetro, su valor
+		debe ser true. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La semilla inicial se utiliza como base para generar
+los candidatos. Cada intento incrementa su valor
+de manera consecutiva, permitiendo identificar y
+reproducir las configuraciones utilizadas.
+
+El servicio verifica que la combinación de la semilla
+inicial y el número de intentos no exceda el rango
+permitido para las semillas.
+
+\subsubsection{Ejemplo de solicitud local}
+
+El siguiente ejemplo corresponde a una solicitud
+de generación adaptativa de un mapa de tipo bosque,
+con complejidad objetivo media y diez intentos
+de generación.
+
+\begin{verbatim}
+	{
+		"terrain_type": "bosque",
+		"complexity": "medio",
+		"width": 50,
+		"height": 35,
+		"seed": "12345",
+		"variant": "B",
+		"include_ml": true,
+		"attempts": 10
+	}
+\end{verbatim}
+
+La Figura~\ref{fig:api_adaptive_local} presenta
+la ejecución del servicio en el ambiente de
+desarrollo local.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{imagenes/03_generate_adaptive_local.png}
+		\caption{Consumo del servicio de generación
+			adaptativa V2 en el ambiente local}
+		\label{fig:api_adaptive_local}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Ejemplo de solicitud en Render}
+
+Para el ambiente desplegado en Render se utiliza
+el mismo contrato de comunicación, modificando
+la URL base del servicio.
+
+El ejemplo registrado en la colección de Postman
+corresponde a la generación de un mapa de tipo
+mazmorra con complejidad objetivo media.
+
+\begin{verbatim}
+	{
+		"terrain_type": "mazmorra",
+		"complexity": "medio",
+		"width": 50,
+		"height": 35,
+		"seed": "12345",
+		"variant": "B",
+		"include_ml": true,
+		"attempts": 10
+	}
+\end{verbatim}
+
+La Figura~\ref{fig:api_adaptive_render} presenta
+la ejecución de esta solicitud en el ambiente
+desplegado.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{imagenes/04_generate_adaptive_render.png}
+		\caption{Consumo del servicio de generación
+			adaptativa V2 en Render}
+		\label{fig:api_adaptive_render}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+Las solicitudes presentadas permiten documentar
+el consumo del servicio en ambos ambientes.
+Debido a que utilizan tipos de terreno diferentes,
+sus tiempos de ejecución no constituyen una
+comparación directa de rendimiento.
+
+\subsubsection{Estructura de respuesta adaptativa}
+
+La respuesta del servicio conserva la estructura
+del mapa generado mediante la V2 e incorpora
+un objeto adicional denominado \texttt{adaptive}.
+
+Este objeto contiene información sobre el proceso
+de selección, la complejidad objetivo, la predicción
+obtenida y los candidatos evaluados.
+
+La Tabla~\ref{tab:respuesta_adaptativa_v2} presenta
+los campos principales de este componente.
+
+\begin{table}[H]
+	\centering
+	\caption{Campos principales de la respuesta
+		adaptativa V2}
+	\label{tab:respuesta_adaptativa_v2}
+	\begin{tabular}{|p{0.42\textwidth}|
+			p{0.48\textwidth}|}
+		\hline
+		\textbf{Campo} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{enabled} &
+		Indica que se ejecutó la generación
+		adaptativa. \\
+		\hline
+		\texttt{target\_complexity} &
+		Complejidad solicitada por el usuario. \\
+		\hline
+		\texttt{predicted\_complexity} &
+		Complejidad predicha para el mapa
+		seleccionado. \\
+		\hline
+		\texttt{target\_probability} &
+		Probabilidad estimada por el modelo
+		para la clase objetivo. \\
+		\hline
+		\texttt{target\_matched} &
+		Indica si la predicción coincide
+		con la complejidad solicitada. \\
+		\hline
+		\texttt{attempts\_requested} &
+		Número de intentos solicitados. \\
+		\hline
+		\texttt{attempts\_executed} &
+		Número de candidatos evaluados. \\
+		\hline
+		\texttt{exact\_matches} &
+		Número de candidatos cuya predicción
+		coincide con la clase objetivo. \\
+		\hline
+		\texttt{selected\_attempt} &
+		Número del intento seleccionado. \\
+		\hline
+		\texttt{base\_seed} &
+		Semilla inicial utilizada. \\
+		\hline
+		\texttt{selected\_seed} &
+		Semilla del mapa seleccionado. \\
+		\hline
+		\texttt{elapsed\_ms} &
+		Tiempo interno del proceso adaptativo,
+		expresado en milisegundos. \\
+		\hline
+		\texttt{candidates} &
+		Información resumida de los candidatos
+		evaluados durante el proceso. \\
+		\hline
+		\texttt{compatibility\_validated} &
+		Indicador del estado de validación
+		de compatibilidad del componente ML. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El criterio de selección prioriza los candidatos
+cuya complejidad predicha coincide con la clase
+solicitada. Posteriormente, utiliza la probabilidad
+estimada para determinar el candidato seleccionado.
+
+Si ninguno de los candidatos coincide con la clase
+objetivo, el servicio selecciona aquel que presenta
+la mayor probabilidad estimada para dicha clase.
+
+Por esta razón, una respuesta exitosa del servicio
+no implica necesariamente una coincidencia exacta
+con la complejidad solicitada. Esta condición debe
+interpretarse mediante el campo
+\texttt{target\_matched}.
+
+La implementación identifica el proceso como
+experimental mediante el campo
+\texttt{evaluation\_mode} y conserva el indicador
+\texttt{compatibility\_validated} con valor false.
+
+Estos campos forman parte del contrato actual
+y deben conservarse para garantizar la trazabilidad
+de los resultados.
+
+El funcionamiento interno de los generadores y
+del componente de aprendizaje automático se
+describe en la siguiente sección del manual.
+
+\FloatBarrier
+
+\subsection{Manejo de errores y validaciones}
+\label{subsec:api_manejo_errores}
+
+La API incorpora mecanismos de validación de
+parámetros que permiten identificar solicitudes
+incorrectas antes de ejecutar los servicios
+de generación.
+
+Entre las principales validaciones se encuentran:
+
+\begin{itemize}
+	\item Verificación del formato del cuerpo JSON.
+	\item Validación del tipo de terreno solicitado.
+	\item Validación de las dimensiones del mapa.
+	\item Validación del rango de las semillas.
+	\item Verificación de la variante de generación.
+	\item Validación del nivel de complejidad.
+	\item Validación del número de intentos.
+	\item Verificación de los parámetros booleanos.
+\end{itemize}
+
+La Tabla~\ref{tab:codigos_http_api} presenta los
+principales códigos HTTP utilizados por los
+servicios implementados en el backend.
+
+\begin{table}[H]
+	\centering
+	\caption{Códigos de respuesta HTTP de la API}
+	\label{tab:codigos_http_api}
+	\begin{tabular}{|p{0.12\textwidth}|
+			p{0.28\textwidth}|
+			p{0.50\textwidth}|}
+		\hline
+		\textbf{Código} &
+		\textbf{Estado} &
+		\textbf{Descripción} \\
+		\hline
+		200 &
+		OK &
+		Solicitud procesada correctamente. \\
+		\hline
+		201 &
+		Created &
+		Registro de usuario procesado
+		por el servicio del backend. \\
+		\hline
+		400 &
+		Bad Request &
+		Solicitud con parámetros incorrectos
+		o formato no válido. \\
+		\hline
+		401 &
+		Unauthorized &
+		Error de autenticación en el
+		servicio de inicio de sesión
+		del backend. \\
+		\hline
+		404 &
+		Not Found &
+		Ruta o recurso solicitado
+		no encontrado. \\
+		\hline
+		405 &
+		Method Not Allowed &
+		Método HTTP no permitido para
+		la ruta solicitada. \\
+		\hline
+		503 &
+		Service Unavailable &
+		Modelo de aprendizaje automático
+		no disponible en el servicio
+		adaptativo de la V1. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las respuestas de error controladas utilizan una
+estructura JSON que contiene el estado de la
+operación y un mensaje descriptivo.
+
+El siguiente ejemplo corresponde al mensaje
+definido por la validación de la anchura cuando
+se proporciona un valor fuera del rango permitido.
+
+\begin{verbatim}
+	{
+		"status": "error",
+		"message": "'width' debe estar entre 10 y 200"
+	}
+\end{verbatim}
+
+En los servicios V2, los errores de validación
+controlados mediante excepciones de tipo
+\texttt{ValueError} retornan el código HTTP 400.
+
+Los errores internos no controlados pueden producir
+respuestas HTTP 500. Para estos casos se recomienda
+consultar los registros de ejecución del backend,
+debido a que no se dispone de un manejador JSON
+global específico para dicho código.
+
+\FloatBarrier
+
+\subsection{Integración con el frontend}
+\label{subsec:integracion_frontend_api}
+
+El frontend de Rhyzome consume los servicios
+del backend mediante solicitudes HTTP realizadas
+con la función \texttt{fetch} de JavaScript.
+
+La comunicación se centraliza en el archivo
+\texttt{src/services/api.js}, el cual permite
+configurar la URL base, establecer los encabezados
+HTTP, interpretar las respuestas JSON y gestionar
+los errores retornados por el servidor.
+
+El archivo \texttt{src/services/mapsApi.js}
+proporciona la función encargada de consumir
+el servicio de generación de mapas V2.
+
+La Tabla~\ref{tab:configuracion_consumo_api}
+presenta las variables de entorno utilizadas
+durante la integración.
+
+\begin{table}[H]
+	\centering
+	\caption{Variables de configuración
+		para el consumo de la API}
+	\label{tab:configuracion_consumo_api}
+	\begin{tabular}{|p{0.43\textwidth}|
+			p{0.47\textwidth}|}
+		\hline
+		\textbf{Variable} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{VITE\_API\_BASE\_URL} &
+		URL base del backend correspondiente
+		al ambiente de ejecución. \\
+		\hline
+		\texttt{VITE\_API\_V2\_ENDPOINT} &
+		Ruta configurable del servicio
+		de generación V2. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Cuando no se proporciona una ruta personalizada,
+el frontend utiliza por defecto el endpoint
+\texttt{/api/v2/maps/generate-adaptive}.
+
+El consumo del servicio se realiza mediante
+solicitudes POST, serializando los parámetros
+de generación en formato JSON.
+
+El backend configura los orígenes permitidos
+mediante Flask-CORS, diferenciando los ambientes
+de desarrollo y despliegue.
+
+La Tabla~\ref{tab:origenes_cors_api} presenta
+los orígenes configurados en la aplicación.
+
+\begin{table}[H]
+	\centering
+	\caption{Orígenes permitidos para
+		la comunicación con la API}
+	\label{tab:origenes_cors_api}
+	\begin{tabular}{|p{0.25\textwidth}|
+			p{0.65\textwidth}|}
+		\hline
+		\textbf{Ambiente} &
+		\textbf{Origen permitido} \\
+		\hline
+		Desarrollo &
+		\url{http://localhost:5173}
+		\newline
+		\url{http://127.0.0.1:5173} \\
+		\hline
+		Despliegue &
+		\url{https://rhyzome-front-lilac.vercel.app} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La selección de los orígenes se realiza mediante
+la variable de entorno \texttt{APP\_ENV}.
+Cuando su valor corresponde a production,
+se habilita el origen del frontend desplegado
+en Vercel. En caso contrario, se utilizan
+los orígenes de desarrollo local.
+
+La configuración CORS controla las solicitudes
+realizadas desde navegadores web, pero no
+constituye un mecanismo de autenticación ni
+de autorización de los servicios.
+
+Finalmente, las operaciones de autenticación
+y persistencia de mapas se realizan desde el
+frontend mediante el cliente de Supabase,
+por lo que no forman parte del contrato
+de generación procedural de la API Flask.
+
+Antes de modificar los servicios del backend,
+se recomienda verificar la compatibilidad
+de los parámetros y las estructuras de respuesta
+con los componentes del frontend que consumen
+y visualizan los mapas.
+
+\FloatBarrier

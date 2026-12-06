@@ -1,0 +1,110 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ==================================================
+% Información documental
+% ==================================================
+
+\newcommand{\NombreManual}
+{Manual técnico y de mantenimiento}
+
+\newcommand{\NombreManualCorto}
+{Manual técnico}
+
+\newcommand{\CodigoManual}{RHY-MAN-03}
+\newcommand{\VersionManual}{1.0}
+\newcommand{\VersionSistema}{V2}
+
+\newcommand{\AutorManual}
+{Christian Andres Morales Mera}
+
+\newcommand{\FechaManual}{Diciembre de 2026}
+\newcommand{\EstadoManual}{En elaboración}
+
+% ==================================================
+% Configuración compartida
+% ==================================================
+
+\input{../config/preambulo.tex}
+\input{../config/estilos.tex}
+\input{../config/comandos.tex}
+
+\graphicspath{
+	{imagenes/}
+	{../recursos/logos/}
+}
+
+% ==================================================
+% Inicio del documento
+% ==================================================
+
+\begin{document}
+	
+	\hypersetup{pageanchor=false}
+	
+	\input{../config/portada.tex}
+	
+	\clearpage
+	\pagenumbering{roman}
+	
+	\hypersetup{pageanchor=true}
+	
+	% ==================================================
+	% Control documental
+	% ==================================================
+	
+	\controldocumental
+	
+	\section*{Historial de cambios}
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabularx}{\linewidth}{|p{2cm}|p{3.5cm}|X|}
+			\hline
+			\rowcolor{gray!15}
+			\textbf{Versión} &
+			\textbf{Fecha} &
+			\textbf{Descripción} \\
+			\hline
+			1.0 &
+			Diciembre de 2026 &
+			Elaboración inicial del documento. \\
+			\hline
+		\end{tabularx}
+	\end{table}
+	
+	\clearpage
+	
+	% ==================================================
+	% Tabla de contenido
+	% ==================================================
+	
+	\tableofcontents
+	
+	\clearpage
+	\pagenumbering{arabic}
+	
+	% ==================================================
+	% Contenido del manual
+	% ==================================================
+	
+	\input{secciones/01_introduccion.tex}
+	
+	\input{secciones/02_arquitectura_tecnica.tex}
+	
+	\input{secciones/03_estructura_codigo.tex}
+	
+	\input{secciones/04_servicios_api.tex}
+	
+	\input{secciones/05_generacion_machine_learning.tex}
+	
+	\input{secciones/06_persistencia_autenticacion.tex}
+	
+	\input{secciones/07_despliegue_configuracion.tex}
+	
+	\input{secciones/08_pruebas_control_versiones.tex}
+	
+	\input{secciones/09_mantenimiento.tex}
+	
+	\FloatBarrier
+	
+\end{document}

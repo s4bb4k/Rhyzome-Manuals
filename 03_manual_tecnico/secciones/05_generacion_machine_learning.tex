@@ -1,0 +1,1136 @@
+\section{Generación procedural y Machine Learning}
+\label{sec:generacion_machine_learning}
+
+El componente de generación de Rhyzome integra
+algoritmos de generación procedural, mecanismos
+de representación semántica, evaluación estructural
+y técnicas de aprendizaje automático.
+
+La segunda versión del sistema incorpora generadores
+independientes de la implementación inicial,
+permitiendo construir mapas mediante capas semánticas
+y aplicar mecanismos de selección adaptativa
+basados en la predicción de complejidad.
+
+En esta sección se describe el funcionamiento
+interno de estos componentes, su organización
+dentro del código fuente y las consideraciones
+necesarias para su mantenimiento.
+
+\subsection{Componente de generación procedural}
+\label{subsec:componente_generacion_procedural}
+
+La generación procedural de la V2 se encuentra
+centralizada en el módulo
+\texttt{application/v2/generators}, el cual
+contiene las implementaciones correspondientes
+a las variantes A y B.
+
+Estas variantes comparten una representación
+semántica del escenario, pero presentan diferencias
+en los mecanismos utilizados para mejorar
+su estructura y conectividad.
+
+La Tabla~\ref{tab:variantes_generacion_v2}
+presenta las responsabilidades de cada variante.
+
+\begin{table}[H]
+	\centering
+	\caption{Variantes de generación procedural V2}
+	\label{tab:variantes_generacion_v2}
+	\begin{tabular}{|p{0.12\textwidth}|
+			p{0.28\textwidth}|
+			p{0.50\textwidth}|}
+		\hline
+		\textbf{Variante} &
+		\textbf{Archivo} &
+		\textbf{Descripción} \\
+		\hline
+		A &
+		\texttt{semantic.py} &
+		Generación inicial del escenario mediante
+		reglas específicas para cada tipo de terreno. \\
+		\hline
+		B &
+		\texttt{optimized.py} &
+		Extiende la variante A mediante operaciones
+		de reparación de conectividad y mejoras
+		estructurales. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La variante B corresponde a la configuración
+predeterminada del servicio de generación V2.
+
+\subsubsection{Algoritmos y estrategias de generación}
+
+Los generadores utilizan diferentes estrategias
+según el tipo de escenario solicitado.
+
+La Tabla~\ref{tab:estrategias_generacion_v2}
+describe los mecanismos implementados para
+cada tipo de terreno.
+
+\begin{table}[H]
+	\centering
+	\caption{Estrategias de generación por tipo de terreno}
+	\label{tab:estrategias_generacion_v2}
+	\begin{tabular}{|p{0.16\textwidth}|
+			p{0.29\textwidth}|
+			p{0.45\textwidth}|}
+		\hline
+		\textbf{Terreno} &
+		\textbf{Estrategia} &
+		\textbf{Descripción} \\
+		\hline
+		Bosque &
+		Ruido suave y distribución probabilística &
+		Generación de superficies de césped,
+		cuerpos de agua, caminos, árboles y rocas. \\
+		\hline
+		Desierto &
+		Ruido suave y distribución probabilística &
+		Generación de superficies de arena,
+		cuerpos de agua, caminos, cactus y rocas. \\
+		\hline
+		Ciudad &
+		Reglas geométricas y probabilísticas &
+		Distribución de calles, plazas,
+		edificios y zonas verdes. \\
+		\hline
+		Mazmorra &
+		Autómatas celulares &
+		Generación de muros, corredores,
+		puertas y elementos decorativos. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El mecanismo de ruido suave implementado en la V2
+utiliza interpolación bilineal sobre diferentes
+escalas espaciales.
+
+Aunque cumple una función similar a la generación
+mediante ruido utilizada en la implementación
+inicial, no corresponde directamente al algoritmo
+Perlin Noise de la V1.
+
+Los generadores originales permanecen disponibles
+en el directorio \texttt{application/generators},
+sin intervenir directamente en el flujo de
+generación semántica de la V2.
+
+\subsubsection{Reproducibilidad de los escenarios}
+
+La generación utiliza el generador de números
+pseudoaleatorios de NumPy, inicializado mediante
+la semilla proporcionada al servicio.
+
+La conservación de la semilla, las dimensiones,
+el tipo de terreno, la variante y el perfil
+de generación permite reproducir escenarios
+bajo las mismas condiciones de implementación.
+
+Cuando se realizan modificaciones en los algoritmos
+o sus dependencias, debe verificarse nuevamente
+la reproducibilidad de los resultados.
+
+\subsubsection{Perfiles de complejidad}
+
+Los perfiles de complejidad se encuentran definidos
+en el archivo \texttt{complexity\_profiles.py}.
+
+Estos perfiles establecen diferentes configuraciones
+de los parámetros internos de generación según
+el tipo de terreno y el nivel solicitado.
+
+La Tabla~\ref{tab:parametros_perfiles_complejidad}
+presenta los parámetros controlados por cada
+tipo de escenario.
+
+\begin{table}[H]
+	\centering
+	\caption{Parámetros de los perfiles de complejidad}
+	\label{tab:parametros_perfiles_complejidad}
+	\begin{tabular}{|p{0.18\textwidth}|
+			p{0.42\textwidth}|
+			p{0.30\textwidth}|}
+		\hline
+		\textbf{Terreno} &
+		\textbf{Parámetros} &
+		\textbf{Propósito} \\
+		\hline
+		Bosque &
+		\texttt{water\_threshold}
+		\newline
+		\texttt{tree\_probability}
+		\newline
+		\texttt{rock\_probability} &
+		Controlar la distribución de agua,
+		árboles y rocas. \\
+		\hline
+		Desierto &
+		\texttt{water\_threshold}
+		\newline
+		\texttt{cactus\_probability}
+		\newline
+		\texttt{rock\_probability} &
+		Controlar la distribución de agua,
+		cactus y rocas. \\
+		\hline
+		Ciudad &
+		\texttt{building\_probability}
+		\newline
+		\texttt{tree\_probability} &
+		Controlar la distribución de
+		edificios y árboles. \\
+		\hline
+		Mazmorra &
+		\texttt{wall\_probability}
+		\newline
+		\texttt{iterations} &
+		Controlar la configuración inicial
+		y evolución de los autómatas celulares. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Cada tipo de terreno dispone de tres perfiles:
+bajo, medio y alto.
+
+Estos perfiles representan configuraciones
+experimentales de generación y no constituyen
+por sí mismos una clasificación validada
+de dificultad jugable.
+
+Cualquier modificación de sus parámetros debe
+considerar su impacto sobre las características
+estructurales de los mapas y la distribución
+de los datos utilizados para entrenar el modelo.
+
+\FloatBarrier
+
+\subsection{Representación semántica de los mapas}
+\label{subsec:representacion_semantica}
+
+La V2 representa cada escenario mediante tres
+matrices bidimensionales independientes,
+denominadas capas semánticas.
+
+Cada posición de las matrices corresponde
+a una celda del mapa y mantiene una relación
+espacial con las demás capas.
+
+La Tabla~\ref{tab:capas_semanticas_v2}
+describe las responsabilidades de cada capa.
+
+\begin{table}[H]
+	\centering
+	\caption{Capas semánticas de los mapas V2}
+	\label{tab:capas_semanticas_v2}
+	\begin{tabular}{|p{0.22\textwidth}|
+			p{0.33\textwidth}|
+			p{0.35\textwidth}|}
+		\hline
+		\textbf{Capa} &
+		\textbf{Contenido} &
+		\textbf{Responsabilidad} \\
+		\hline
+		\texttt{terrain} &
+		Identificadores de superficies. &
+		Representar la base visual del escenario. \\
+		\hline
+		\texttt{objects} &
+		Identificadores de objetos. &
+		Representar elementos distribuidos
+		sobre el terreno. \\
+		\hline
+		\texttt{collision} &
+		Valores binarios. &
+		Determinar la transitabilidad
+		de cada celda. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Catálogo de terrenos}
+
+Los identificadores de terreno se encuentran
+definidos mediante el diccionario
+\texttt{TERRAIN}, ubicado en el archivo
+\texttt{semantic.py}.
+
+\begin{table}[H]
+	\centering
+	\caption{Catálogo de identificadores de terreno}
+	\label{tab:catalogo_terrenos_v2}
+	\begin{tabular}{|p{0.25\textwidth}|
+			p{0.65\textwidth}|}
+		\hline
+		\textbf{Identificador} &
+		\textbf{Tipo de superficie} \\
+		\hline
+		0 & Césped \\
+		\hline
+		1 & Agua \\
+		\hline
+		2 & Arena \\
+		\hline
+		3 & Camino \\
+		\hline
+		4 & Piedra \\
+		\hline
+		5 & Calle \\
+		\hline
+		6 & Plaza \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Catálogo de objetos}
+
+Los identificadores de objetos se encuentran
+definidos mediante el diccionario
+\texttt{OBJECT}, ubicado en el mismo módulo.
+
+\begin{table}[H]
+	\centering
+	\caption{Catálogo de identificadores de objetos}
+	\label{tab:catalogo_objetos_v2}
+	\begin{tabular}{|p{0.20\textwidth}|
+			p{0.35\textwidth}|
+			p{0.35\textwidth}|}
+		\hline
+		\textbf{Identificador} &
+		\textbf{Objeto} &
+		\textbf{Comportamiento} \\
+		\hline
+		0 & Vacío & Sin objeto \\
+		\hline
+		1 & Árbol & Obstáculo \\
+		\hline
+		2 & Roca & Obstáculo \\
+		\hline
+		3 & Cactus & Obstáculo \\
+		\hline
+		4 & Edificio & Obstáculo \\
+		\hline
+		5 & Muro & Obstáculo \\
+		\hline
+		6 & Puerta & Transitable \\
+		\hline
+		7 & Decoración & Transitable \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La ausencia de un objeto no implica necesariamente
+que una celda sea transitable, debido a que
+la superficie también interviene en la
+determinación de las colisiones.
+
+\subsubsection{Capa de colisiones}
+
+La capa de colisiones utiliza una representación
+binaria independiente de los identificadores
+de terreno y objetos.
+
+\begin{table}[H]
+	\centering
+	\caption{Codificación de la capa de colisiones}
+	\label{tab:codificacion_colisiones_v2}
+	\begin{tabular}{|p{0.25\textwidth}|
+			p{0.65\textwidth}|}
+		\hline
+		\textbf{Valor} &
+		\textbf{Interpretación} \\
+		\hline
+		0 & Celda transitable. \\
+		\hline
+		1 & Celda no transitable u obstáculo. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Esta capa constituye la entrada principal para
+los mecanismos de evaluación de conectividad
+y extracción de características utilizadas
+por el componente de aprendizaje automático.
+
+Los identificadores semánticos forman parte
+del contrato de comunicación entre el backend
+y el frontend.
+
+Por esta razón, cualquier modificación de los
+catálogos debe acompañarse de la revisión
+de los componentes de renderizado y resolución
+de recursos gráficos.
+
+\FloatBarrier
+
+\subsection{Conectividad y evaluación estructural}
+\label{subsec:conectividad_evaluacion_estructural}
+
+La variante B incorpora operaciones adicionales
+sobre los escenarios generados por la variante A,
+con el propósito de mejorar determinadas
+características estructurales.
+
+La Tabla~\ref{tab:optimizaciones_variante_b}
+presenta las operaciones implementadas.
+
+\begin{table}[H]
+	\centering
+	\caption{Operaciones de optimización de la variante B}
+	\label{tab:optimizaciones_variante_b}
+	\begin{tabular}{|p{0.20\textwidth}|
+			p{0.70\textwidth}|}
+		\hline
+		\textbf{Terreno} &
+		\textbf{Operación aplicada} \\
+		\hline
+		Bosque &
+		Reparación de regiones transitables
+		desconectadas. \\
+		\hline
+		Desierto &
+		Incorporación de un camino vertical
+		central libre de obstáculos. \\
+		\hline
+		Ciudad &
+		Despeje de accesos centrales
+		horizontales y verticales. \\
+		\hline
+		Mazmorra &
+		Reparación de regiones desconectadas
+		y conservación del suelo de piedra. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Reparación de conectividad}
+
+El módulo \texttt{connectivity.py} implementa
+los mecanismos de identificación de componentes
+conectados y reparación de regiones transitables.
+
+La identificación de regiones utiliza una búsqueda
+en anchura, considerando la adyacencia horizontal
+y vertical entre las celdas.
+
+Para conectar las regiones secundarias con
+la región principal se utiliza una variante
+de búsqueda denominada 0-1 BFS.
+
+Este mecanismo asigna un costo de cero al
+desplazamiento sobre celdas transitables y
+un costo de uno al desplazamiento sobre
+obstáculos.
+
+De esta manera, se buscan conexiones que
+minimicen la cantidad de obstáculos que deben
+ser despejados.
+
+Durante la reparación se actualizan las capas
+de terreno, objetos y colisiones, manteniendo
+la correspondencia espacial entre ellas.
+
+El número de obstáculos despejados por este
+mecanismo se retorna mediante el campo
+\texttt{repaired\_cells}.
+
+Este contador no representa necesariamente
+todas las modificaciones realizadas por
+la variante B, debido a que las operaciones
+aplicadas en ciudad y desierto no incrementan
+dicho valor.
+
+\subsubsection{Métricas estructurales}
+
+El módulo \texttt{metrics.py} calcula las
+métricas estructurales de los mapas semánticos.
+
+Estas métricas permiten describir las
+características del escenario generado
+y proporcionar información al frontend.
+
+\begin{table}[H]
+	\centering
+	\caption{Métricas estructurales de los mapas V2}
+	\label{tab:metricas_estructurales_v2}
+	\begin{tabular}{|p{0.43\textwidth}|
+			p{0.47\textwidth}|}
+		\hline
+		\textbf{Métrica} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{transitabilidad} &
+		Proporción de celdas transitables
+		respecto al total del mapa. \\
+		\hline
+		\texttt{mayor\_region\_ratio} &
+		Proporción de celdas transitables
+		pertenecientes a la región conectada
+		de mayor tamaño. \\
+		\hline
+		\texttt{regiones} &
+		Número de regiones transitables
+		conectadas. \\
+		\hline
+		\texttt{densidad\_objetos} &
+		Proporción de celdas que contienen
+		objetos. \\
+		\hline
+		\texttt{solapamientos\_invalidos} &
+		Número de superposiciones identificadas
+		por las reglas de consistencia semántica. \\
+		\hline
+		\texttt{tipos\_terreno} &
+		Número de identificadores de terreno
+		diferentes presentes en el mapa. \\
+		\hline
+		\texttt{tipos\_objetos} &
+		Número de tipos de objetos diferentes,
+		excluyendo el identificador vacío. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las métricas estructurales retornadas por la API
+no deben confundirse con el conjunto de
+características utilizado directamente por
+el modelo de aprendizaje automático.
+
+Aunque algunos indicadores representan
+propiedades similares, ambos componentes
+mantienen contratos y responsabilidades
+diferentes.
+
+\FloatBarrier
+
+\subsection{Componente de Machine Learning}
+\label{subsec:componente_machine_learning}
+
+El componente de aprendizaje automático permite
+clasificar los mapas generados según los perfiles
+de complejidad bajo, medio y alto.
+
+La integración del modelo con los servicios
+de generación se realiza mediante el archivo
+\texttt{ml\_adapter.py}, ubicado en el directorio
+\texttt{application/v2/services}.
+
+Este adaptador permite mantener separadas
+las responsabilidades de generación procedural,
+extracción de características e inferencia.
+
+\subsubsection{Preparación de los datos de entrada}
+
+La capa de colisiones de la V2 utiliza el valor
+cero para representar celdas transitables y
+el valor uno para representar obstáculos.
+
+Sin embargo, el extractor de características
+utilizado por el componente de aprendizaje
+automático requiere la codificación inversa.
+
+La función \texttt{collision\_to\_ml\_grid}
+realiza esta transformación antes de ejecutar
+la extracción de características.
+
+\begin{table}[H]
+	\centering
+	\caption{Conversión de la representación binaria}
+	\label{tab:conversion_matriz_ml}
+	\begin{tabular}{|p{0.30\textwidth}|
+			p{0.30\textwidth}|
+			p{0.30\textwidth}|}
+		\hline
+		\textbf{Tipo de celda} &
+		\textbf{Colisión V2} &
+		\textbf{Entrada ML} \\
+		\hline
+		Transitable & 0 & 1 \\
+		\hline
+		Obstáculo & 1 & 0 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La conversión se realiza sobre una matriz
+bidimensional no vacía y valida que todos
+sus elementos correspondan a valores binarios.
+
+Esta transformación debe conservarse para
+garantizar la consistencia entre los datos
+utilizados durante el entrenamiento y los
+datos procesados durante la inferencia.
+
+\subsubsection{Extracción de características}
+
+La extracción de características se realiza
+mediante la función
+\texttt{extract\_ml\_feature\_dict},
+ubicada en el archivo
+\texttt{application/services/feature\_extractor.py}.
+
+Aunque el extractor compartido proporciona
+información adicional sobre las dimensiones
+del escenario, el modelo V2 utiliza
+específicamente ocho características.
+
+\begin{table}[H]
+	\centering
+	\caption{Características utilizadas por el modelo V2}
+	\label{tab:caracteristicas_modelo_v2}
+	\begin{tabular}{|p{0.40\textwidth}|
+			p{0.50\textwidth}|}
+		\hline
+		\textbf{Característica} &
+		\textbf{Descripción} \\
+		\hline
+		\texttt{floor\_ratio} &
+		Proporción de celdas transitables. \\
+		\hline
+		\texttt{n\_regions} &
+		Número de regiones transitables
+		conectadas. \\
+		\hline
+		\texttt{largest\_region\_ratio} &
+		Proporción de celdas transitables
+		pertenecientes a la región principal. \\
+		\hline
+		\texttt{edge\_density} &
+		Promedio de transiciones entre celdas
+		adyacentes horizontales y verticales. \\
+		\hline
+		\texttt{row\_entropy} &
+		Entropía binaria promedio de las filas. \\
+		\hline
+		\texttt{col\_entropy} &
+		Entropía binaria promedio de las columnas. \\
+		\hline
+		\texttt{local\_variance} &
+		Varianza promedio calculada mediante
+		ventanas locales de 3 por 3 celdas. \\
+		\hline
+		\texttt{perimeter\_area\_ratio} &
+		Relación entre el perímetro de las
+		regiones transitables y su área. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El adaptador organiza estas características
+en un objeto DataFrame de Pandas, conservando
+los nombres y el orden requeridos por
+el modelo entrenado.
+
+Antes de ejecutar la predicción se verifica
+la disponibilidad de todas las características
+y se comprueba que sus valores sean finitos.
+
+\subsubsection{Modelo de clasificación}
+
+El modelo seleccionado durante la experimentación
+de la V2 corresponde a un clasificador
+Random Forest, de acuerdo con el archivo
+\texttt{training\_results.json}.
+
+El modelo entrenado se encuentra almacenado
+en el siguiente artefacto:
+
+\begin{verbatim}
+	application/v2/experiments/results/ml_v2/
+	best_model_v2.joblib
+\end{verbatim}
+
+La carga del artefacto se realiza mediante
+la biblioteca Joblib.
+
+El adaptador utiliza una caché de una entrada,
+implementada mediante \texttt{lru\_cache},
+para evitar la carga repetitiva del modelo
+durante las solicitudes atendidas por una
+misma instancia del proceso.
+
+La Tabla~\ref{tab:codificacion_clases_ml}
+presenta la codificación utilizada para
+las clases de complejidad.
+
+\begin{table}[H]
+	\centering
+	\caption{Codificación de las clases de complejidad}
+	\label{tab:codificacion_clases_ml}
+	\begin{tabular}{|p{0.45\textwidth}|
+			p{0.45\textwidth}|}
+		\hline
+		\textbf{Clase} &
+		\textbf{Identificador} \\
+		\hline
+		Bajo & 0 \\
+		\hline
+		Medio & 1 \\
+		\hline
+		Alto & 2 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La V2 utiliza un único artefacto de clasificación
+para los cuatro tipos de terreno.
+
+El campo \texttt{model\_generator} conserva
+las referencias perlin y cellular como parte
+del contrato del adaptador, pero no determina
+la carga de modelos independientes para
+cada tipo de generador.
+
+Los artefactos de clasificación correspondientes
+a la implementación inicial permanecen separados
+del modelo utilizado por la V2.
+
+\subsubsection{Proceso de inferencia}
+
+El proceso de inferencia se ejecuta mediante
+la función \texttt{predict\_v2\_complexity}.
+
+Su funcionamiento comprende las siguientes
+actividades:
+
+\begin{enumerate}
+	\item Validar la estructura de las capas
+	semánticas recibidas.
+	
+	\item Obtener y transformar la matriz
+	de colisiones.
+	
+	\item Extraer las características
+	estructurales del escenario.
+	
+	\item Organizar las características
+	en el formato requerido por el modelo.
+	
+	\item Cargar o recuperar el modelo
+	almacenado en caché.
+	
+	\item Ejecutar la predicción de complejidad.
+	
+	\item Obtener las probabilidades por clase,
+	cuando el clasificador dispone del método
+	\texttt{predict\_proba}.
+	
+	\item Retornar la clase predicha,
+	su confianza y las características utilizadas.
+\end{enumerate}
+
+La inferencia no modifica los parámetros
+del modelo entrenado.
+
+Las probabilidades obtenidas representan
+estimaciones del clasificador sobre los
+perfiles generativos y no constituyen
+mediciones directas de dificultad jugable.
+
+\FloatBarrier
+
+\subsection{Proceso de generación adaptativa}
+\label{subsec:proceso_generacion_adaptativa}
+
+La generación adaptativa integra los generadores
+procedurales con el componente de aprendizaje
+automático, permitiendo seleccionar un escenario
+según el perfil de complejidad solicitado.
+
+Su implementación se encuentra centralizada
+en el archivo \texttt{adaptive\_service.py}.
+
+A diferencia de la generación procedural
+individual, este servicio ejecuta un conjunto
+de intentos utilizando diferentes semillas.
+
+\subsubsection{Construcción de candidatos}
+
+El servicio recibe el tipo de terreno,
+las dimensiones, la variante, la complejidad
+objetivo y el número de intentos.
+
+Para cada intento se construye una solicitud
+de generación utilizando una semilla derivada
+de la semilla inicial.
+
+La semilla correspondiente a cada candidato
+se obtiene mediante la siguiente expresión:
+
+\begin{equation}
+	s_i = s_0 + i
+	\label{eq:semilla_candidato_v2}
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+	\item $s_0$ corresponde a la semilla inicial.
+	
+	\item $i$ corresponde al índice del intento,
+	comenzando desde cero.
+	
+	\item $s_i$ corresponde a la semilla
+	utilizada para generar el candidato.
+\end{itemize}
+
+Cada candidato se procesa mediante el servicio
+de generación V2, habilitando obligatoriamente
+la predicción de complejidad.
+
+\subsubsection{Evaluación y selección}
+
+La selección del candidato utiliza dos
+criterios principales:
+
+\begin{enumerate}
+	\item Coincidencia entre la complejidad
+	predicha y la complejidad objetivo.
+	
+	\item Probabilidad estimada por el modelo
+	para la clase de complejidad solicitada.
+\end{enumerate}
+
+El servicio prioriza los candidatos cuya
+clase predicha coincide con la clase objetivo.
+
+Cuando existen varios candidatos con coincidencia,
+se selecciona aquel que presenta la mayor
+probabilidad para dicha clase.
+
+Si ningún candidato presenta coincidencia,
+se selecciona el que obtiene la mayor
+probabilidad para la complejidad solicitada.
+
+En caso de igualdad entre ambos criterios,
+se conserva el primer candidato encontrado.
+
+La siguiente representación resume el
+procedimiento implementado.
+
+\begin{verbatim}
+	Validar parametros de entrada
+	Inicializar semilla y mejor candidato
+	
+	Para cada intento:
+	Calcular semilla del candidato
+	Generar mapa semantico
+	Calcular metricas estructurales
+	Ejecutar prediccion ML
+	Obtener probabilidad objetivo
+	Verificar coincidencia de clase
+	Comparar con el mejor candidato
+	Actualizar seleccion si corresponde
+	
+	Construir informacion adaptativa
+	Retornar el mapa seleccionado
+\end{verbatim}
+
+El servicio conserva información resumida
+de los candidatos evaluados, permitiendo
+identificar sus semillas, predicciones,
+probabilidades y coincidencias.
+
+La respuesta contiene las capas completas
+del mapa seleccionado, sin retornar las
+matrices completas de todos los candidatos.
+
+\subsubsection{Consideraciones de rendimiento}
+
+El costo computacional de la generación
+adaptativa depende de las dimensiones
+del mapa, el tipo de terreno, la variante
+seleccionada y el número de intentos.
+
+La implementación actual ejecuta los
+candidatos de manera secuencial.
+
+El modelo de aprendizaje automático se
+reutiliza mediante la caché del adaptador,
+evitando su carga desde disco en cada intento.
+
+Incrementar el número de intentos permite
+evaluar una mayor cantidad de escenarios,
+pero también puede incrementar el tiempo
+de respuesta del servicio.
+
+Una mayor cantidad de candidatos no garantiza
+la coincidencia exacta con la complejidad
+objetivo.
+
+\FloatBarrier
+
+\subsection{Artefactos y mantenimiento del modelo}
+\label{subsec:artefactos_mantenimiento_modelo}
+
+El componente de aprendizaje automático
+dispone de scripts independientes para
+la generación del conjunto de datos,
+el entrenamiento de clasificadores y
+la validación de su integración.
+
+Estos componentes se encuentran ubicados
+en el directorio
+\texttt{application/v2/experiments}.
+
+\subsubsection{Componentes experimentales}
+
+La Tabla~\ref{tab:componentes_experimentales_ml}
+presenta los principales archivos relacionados
+con el mantenimiento del modelo.
+
+\begin{table}[H]
+	\centering
+	\caption{Componentes experimentales de Machine Learning}
+	\label{tab:componentes_experimentales_ml}
+	\begin{tabular}{|p{0.48\textwidth}|
+			p{0.42\textwidth}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Responsabilidad} \\
+		\hline
+		\texttt{generate\_dataset.py} &
+		Generación del conjunto de datos
+		de características estructurales. \\
+		\hline
+		\texttt{train\_models.py} &
+		Entrenamiento, evaluación y
+		selección de clasificadores. \\
+		\hline
+		\texttt{validate\_model\_integration.py} &
+		Validación de la integración
+		del modelo con los servicios V2. \\
+		\hline
+		\texttt{best\_model\_v2.joblib} &
+		Artefacto del clasificador
+		seleccionado. \\
+		\hline
+		\texttt{training\_results.json} &
+		Resultados del entrenamiento,
+		evaluación y configuración
+		experimental. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Generación del conjunto de datos}
+
+El conjunto de datos experimental se construye
+mediante la generación de escenarios
+correspondientes a las doce combinaciones
+posibles entre los cuatro tipos de terreno
+y los tres perfiles de complejidad.
+
+El script distribuye los registros solicitados
+entre estas combinaciones, utilizando mapas
+de dimensiones 50 por 35 y la variante B.
+
+Durante este procedimiento se deshabilita
+la inferencia del modelo, debido a que
+el objetivo consiste en obtener los datos
+necesarios para el entrenamiento.
+
+Cada registro contiene el tipo de terreno,
+el perfil solicitado, la semilla, la variante
+y las ocho características estructurales.
+
+La etiqueta de clasificación corresponde
+al perfil utilizado durante la generación
+del escenario.
+
+\subsubsection{Entrenamiento y selección del modelo}
+
+El script de entrenamiento realiza la
+separación del conjunto de datos mediante
+grupos definidos por la semilla de generación.
+
+Esta estrategia evita que una misma semilla
+se encuentre simultáneamente en diferentes
+particiones experimentales.
+
+La distribución objetivo de las particiones
+corresponde aproximadamente al 70\,\%
+para entrenamiento, 15\,\% para validación
+y 15\,\% para prueba.
+
+Los clasificadores evaluados durante el
+entrenamiento incluyen:
+
+\begin{itemize}
+	\item Regresión logística.
+	\item K vecinos más cercanos (KNN).
+	\item Random Forest.
+	\item Máquinas de vectores de soporte (SVM).
+	\item Gradient Boosting.
+	\item Perceptrón multicapa (MLP).
+\end{itemize}
+
+La selección del clasificador se realiza
+mediante la métrica F1 macro obtenida
+sobre la partición de validación.
+
+Posteriormente, el modelo seleccionado
+se evalúa sobre la partición de prueba
+y se almacena como un artefacto Joblib.
+
+Los resultados del proceso se conservan
+en el archivo \texttt{training\_results.json}.
+
+\subsubsection{Procedimiento de reentrenamiento}
+
+El reentrenamiento del modelo constituye
+una actividad de mantenimiento independiente
+del funcionamiento habitual de la aplicación.
+
+Para ejecutar los scripts experimentales
+se requiere disponer del ambiente virtual
+del backend y de las dependencias utilizadas
+por los componentes de generación y
+aprendizaje automático.
+
+Desde el directorio raíz del backend,
+se puede generar un conjunto de datos
+de 10000 registros mediante el siguiente
+comando:
+
+\begin{verbatim}
+	python -m application.v2.experiments.generate_dataset
+	--total 10000
+	--output application/v2/experiments/results/
+	dataset_v2_10000.csv
+\end{verbatim}
+
+Los parámetros del comando deben proporcionarse
+en una misma línea al ejecutarlo desde
+la terminal.
+
+Una vez generado el conjunto de datos,
+el entrenamiento puede ejecutarse mediante:
+
+\begin{verbatim}
+	python -m application.v2.experiments.train_models
+\end{verbatim}
+
+El entrenamiento genera el artefacto del
+clasificador seleccionado y el archivo
+de resultados experimentales.
+
+Antes de ejecutar este procedimiento
+se recomienda respaldar los artefactos
+existentes, debido a que el entrenamiento
+puede reemplazar los archivos utilizados
+por el servicio de inferencia.
+
+La actualización del modelo debe realizarse
+únicamente después de verificar sus resultados
+y comprobar su integración con los servicios
+de generación V2.
+
+\subsubsection{Dependencias del componente inteligente}
+
+La Tabla~\ref{tab:dependencias_componente_ml}
+presenta las principales bibliotecas utilizadas
+por los componentes de generación y aprendizaje
+automático.
+
+\begin{table}[H]
+	\centering
+	\caption{Dependencias de generación y Machine Learning}
+	\label{tab:dependencias_componente_ml}
+	\begin{tabular}{|p{0.30\textwidth}|
+			p{0.60\textwidth}|}
+		\hline
+		\textbf{Biblioteca} &
+		\textbf{Responsabilidad} \\
+		\hline
+		NumPy &
+		Generación de matrices, operaciones
+		numéricas y extracción de características. \\
+		\hline
+		Pandas &
+		Procesamiento de conjuntos de datos
+		y preparación de entradas del modelo. \\
+		\hline
+		Scikit-learn &
+		Entrenamiento, evaluación e inferencia
+		de los clasificadores. \\
+		\hline
+		Joblib &
+		Serialización y carga de los
+		artefactos entrenados. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las versiones específicas de las dependencias
+deben mantenerse de acuerdo con la configuración
+del ambiente del backend.
+
+Los artefactos Joblib deben proceder de fuentes
+confiables y conservar compatibilidad con
+las versiones de las bibliotecas utilizadas
+durante su entrenamiento y ejecución.
+
+\subsubsection{Consideraciones de mantenimiento}
+
+Para garantizar la continuidad del componente
+inteligente se recomienda:
+
+\begin{itemize}
+	\item Mantener el orden y significado
+	de las características utilizadas
+	por el modelo.
+	
+	\item Conservar la codificación de
+	las clases de complejidad.
+	
+	\item Verificar la transformación
+	de la capa de colisiones.
+	
+	\item Mantener respaldos de los
+	artefactos entrenados.
+	
+	\item Documentar las modificaciones
+	realizadas sobre los perfiles
+	de generación.
+	
+	\item Evaluar nuevamente el modelo
+	cuando se modifiquen los algoritmos
+	o la distribución de los datos.
+	
+	\item Verificar la disponibilidad
+	del método \texttt{predict\_proba},
+	requerido por la selección adaptativa.
+	
+	\item Reiniciar el proceso del backend
+	después de reemplazar el modelo,
+	debido al mecanismo de almacenamiento
+	en caché.
+	
+	\item Ejecutar las pruebas de integración
+	antes de desplegar una nueva versión.
+\end{itemize}
+
+Debe considerarse que el conjunto de datos
+experimental utiliza mapas de dimensiones
+50 por 35, mientras que la API admite
+un rango más amplio de dimensiones.
+
+Por lo tanto, las modificaciones relacionadas
+con el tamaño de los escenarios deben
+acompañarse de una evaluación del comportamiento
+del clasificador.
+
+El mantenimiento de estos componentes debe
+preservar la compatibilidad entre la generación
+procedural, la extracción de características,
+el modelo entrenado y los servicios consumidos
+por el frontend.
+
+\FloatBarrier
