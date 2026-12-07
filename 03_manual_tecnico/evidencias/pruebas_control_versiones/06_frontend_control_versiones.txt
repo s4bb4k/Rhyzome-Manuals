@@ -1,0 +1,23 @@
+﻿=== RAMAS ===
+  develop
+  feature/rediseno_front
+* master
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/HU-86-implementar-pruebas-automatizadas-del-frontend
+  remotes/origin/develop
+  remotes/origin/feature/auth-protected
+  remotes/origin/feature/fix_redireccionar_rutas
+  remotes/origin/feature/mejoras-visuales
+  remotes/origin/feature/rediseno_front
+  remotes/origin/master
+  remotes/origin/release
+
+=== ETIQUETAS ===
+v1.0.0
+
+=== ULTIMOS COMMITS ===
+c85434e Merge pull request #21 from s4bb4k/release
+49a2920 Merge pull request #20 from s4bb4k/develop
+a0b2960 Merge pull request #19 from s4bb4k/feature/rediseno_front
+16d0d8a feat: mejorar renderizado V2 de mazmorras con nuevos estilos de suelo, muros y decoraciones
+605bcc7 Merge pull request #18 from s4bb4k/feature/rediseno_front

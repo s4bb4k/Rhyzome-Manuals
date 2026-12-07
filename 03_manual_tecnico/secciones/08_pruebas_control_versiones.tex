@@ -1,0 +1,1636 @@
+\section{Pruebas y control de versiones}
+\label{sec:pruebas_control_versiones}
+
+La estrategia de aseguramiento de calidad de Rhyzome comprende la
+ejecución de pruebas automatizadas, la medición de cobertura de código,
+la integración continua y la gestión de versiones mediante Git y GitHub.
+
+Estos mecanismos permiten verificar el comportamiento de los componentes
+del sistema, identificar regresiones durante su evolución y mantener la
+trazabilidad de los cambios realizados en los repositorios del backend
+y frontend.
+
+Esta sección describe los procedimientos técnicos necesarios para
+ejecutar, consultar y mantener dichos mecanismos. Los resultados de
+validación funcional y experimental se presentan de manera detallada
+en el informe final del proyecto.
+
+\FloatBarrier
+
+% ============================================================
+% 8.1 ESTRATEGIA DE PRUEBAS AUTOMATIZADAS
+% ============================================================
+
+\subsection{Estrategia de pruebas automatizadas}
+\label{subsec:estrategia_pruebas_automatizadas}
+
+Rhyzome dispone de pruebas automatizadas independientes para sus
+componentes backend y frontend. La organización de las pruebas
+permite verificar tanto unidades individuales de software como la
+interacción entre diferentes componentes de la aplicación.
+
+La estrategia contempla pruebas unitarias, pruebas de integración,
+pruebas de regresión, medición de cobertura y ejecución automatizada
+mediante pipelines de integración continua.
+
+La Tabla~\ref{tab:estrategia_pruebas_tecnico} presenta los principales
+mecanismos utilizados.
+
+\begin{table}[H]
+	\centering
+	\caption{Estrategia de pruebas automatizadas de Rhyzome}
+	\label{tab:estrategia_pruebas_tecnico}
+	\small
+	\begin{tabular}{|p{3.2cm}|p{4.1cm}|p{6.1cm}|}
+		\hline
+		\textbf{Mecanismo} &
+		\textbf{Herramienta} &
+		\textbf{Propósito} \\ \hline
+		
+		Pruebas unitarias &
+		Pytest y Vitest &
+		Verificar el comportamiento de funciones, servicios y
+		componentes individuales. \\ \hline
+		
+		Pruebas de integración &
+		Pytest y Vitest &
+		Verificar la interacción entre componentes, servicios
+		y contratos de comunicación. \\ \hline
+		
+		Pruebas de regresión &
+		Pytest y Vitest &
+		Detectar alteraciones no esperadas en funcionalidades
+		previamente implementadas. \\ \hline
+		
+		Cobertura de código &
+		pytest-cov y Vitest &
+		Identificar las instrucciones y componentes ejercitados
+		durante las pruebas automatizadas. \\ \hline
+		
+		Integración continua &
+		GitHub Actions &
+		Automatizar la ejecución de pruebas y la generación de
+		reportes ante cambios en los repositorios. \\ \hline
+		
+		Control de versiones &
+		Git y GitHub &
+		Mantener el historial, la trazabilidad y la integración
+		controlada de cambios. \\ \hline
+	\end{tabular}
+\end{table}
+
+La ejecución de pruebas automatizadas constituye un mecanismo de
+apoyo al mantenimiento del sistema. Sin embargo, no sustituye las
+validaciones funcionales, experimentales y de experiencia de usuario
+realizadas durante el desarrollo del proyecto.
+
+\FloatBarrier
+
+% ============================================================
+% 8.2 PRUEBAS DEL BACKEND
+% ============================================================
+
+\subsection{Pruebas automatizadas del backend}
+\label{subsec:pruebas_backend}
+
+El backend utiliza Pytest como herramienta principal para la
+implementación y ejecución de pruebas automatizadas.
+
+Las pruebas se encuentran centralizadas en el directorio
+\texttt{tests/} del repositorio Rhyzome-Back y se organizan según
+su alcance funcional y la versión de los componentes evaluados.
+
+\subsubsection{Organización de las pruebas}
+
+La estructura general del directorio de pruebas se presenta
+a continuación.
+
+\begin{verbatim}
+	tests/
+	|-- test_api.py
+	|-- test_hu78_optimization.py
+	|-- integration/
+	|-- unit/
+	`-- v2/
+\end{verbatim}
+
+La Tabla~\ref{tab:organizacion_pruebas_backend} describe la
+distribución de los archivos de prueba identificados en el
+repositorio.
+
+\begin{table}[H]
+	\centering
+	\caption{Organización de las pruebas del backend}
+	\label{tab:organizacion_pruebas_backend}
+	\small
+	\begin{tabular}{|p{3.0cm}|p{2.0cm}|p{8.4cm}|}
+		\hline
+		\textbf{Ubicación} &
+		\textbf{Archivos de prueba} &
+		\textbf{Responsabilidad} \\ \hline
+		
+		\texttt{tests/} &
+		2 &
+		Pruebas generales de la API y validaciones relacionadas
+		con la optimización del sistema. \\ \hline
+		
+		\texttt{integration/} &
+		7 &
+		Validación de servicios API, autenticación, generación
+		adaptativa, experimentación y compatibilidad. \\ \hline
+		
+		\texttt{unit/} &
+		11 &
+		Validación de algoritmos procedurales, métricas,
+		extracción de características, entrenamiento y
+		validación de parámetros. \\ \hline
+		
+		\texttt{v2/} &
+		11 &
+		Validación de perfiles de complejidad, generación V2,
+		integración del modelo de aprendizaje automático y
+		comportamiento de los generadores. \\ \hline
+		
+		\textbf{Total} &
+		\textbf{31} &
+		Archivos identificados como pruebas automatizadas.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+El total presentado corresponde a archivos de prueba y no a la
+cantidad de casos ejecutados por Pytest. Un mismo archivo puede
+contener múltiples funciones de prueba y casos parametrizados.
+
+Los archivos auxiliares de configuración, diagnóstico y
+experimentación no se incluyen en este conteo.
+
+\subsubsection{Componentes evaluados}
+
+Las pruebas del backend cubren diferentes responsabilidades de
+la aplicación, desde la generación procedural hasta la exposición
+de servicios mediante la API.
+
+La Tabla~\ref{tab:componentes_pruebas_backend} presenta algunos
+de los archivos representativos.
+
+\begin{table}[H]
+	\centering
+	\caption{Archivos representativos de pruebas del backend}
+	\label{tab:componentes_pruebas_backend}
+	\small
+	\begin{tabular}{|p{7.1cm}|p{6.3cm}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Componente evaluado} \\ \hline
+		
+		\texttt{test\_perlin\_noise.py} &
+		Generación procedural mediante ruido Perlin. \\ \hline
+		
+		\texttt{test\_cellular\_automata.py} &
+		Generación mediante autómatas celulares. \\ \hline
+		
+		\texttt{test\_evaluation\_metrics.py} &
+		Cálculo de métricas de evaluación. \\ \hline
+		
+		\texttt{test\_feature\_extractor.py} &
+		Extracción de características para aprendizaje
+		automático. \\ \hline
+		
+		\texttt{test\_maps\_api.py} &
+		Servicios API relacionados con mapas. \\ \hline
+		
+		\texttt{test\_auth\_api.py} &
+		Servicios API de autenticación. \\ \hline
+		
+		\texttt{test\_adaptive\_service.py} &
+		Servicio de generación adaptativa V2. \\ \hline
+		
+		\texttt{test\_complexity\_profiles.py} &
+		Perfiles de complejidad. \\ \hline
+		
+		\texttt{test\_ml\_adapter.py} &
+		Adaptador del modelo de aprendizaje automático. \\ \hline
+		
+		\texttt{test\_generators\_regression.py} &
+		Regresión de los generadores procedurales V2. \\ \hline
+		
+		\texttt{test\_v2\_generation.py} &
+		Generación procedural de la versión V2. \\ \hline
+	\end{tabular}
+\end{table}
+
+Esta distribución facilita la identificación de las pruebas que
+deben revisarse cuando se modifica un componente específico del
+backend.
+
+\FloatBarrier
+
+\subsubsection{Ejecución local de pruebas}
+
+Para ejecutar las pruebas automatizadas es necesario disponer
+del entorno virtual de Python y de las dependencias de desarrollo
+del repositorio.
+
+Desde el directorio raíz de Rhyzome-Back, se debe activar el
+entorno virtual correspondiente.
+
+\begin{verbatim}
+	.\.venv\Scripts\Activate.ps1
+\end{verbatim}
+
+Cuando las dependencias de desarrollo no se encuentren instaladas,
+se debe ejecutar:
+
+\begin{verbatim}
+	python -m pip install -r requirements-dev.txt
+\end{verbatim}
+
+La ejecución general de las pruebas se realiza mediante:
+
+\begin{verbatim}
+	python -m pytest -q
+\end{verbatim}
+
+Para obtener información detallada de cada caso ejecutado,
+se puede utilizar:
+
+\begin{verbatim}
+	python -m pytest -v
+\end{verbatim}
+
+También es posible ejecutar únicamente las pruebas asociadas
+a un componente o directorio específico.
+
+\begin{table}[H]
+	\centering
+	\caption{Comandos de ejecución de pruebas del backend}
+	\label{tab:comandos_pruebas_backend}
+	\small
+	\begin{tabular}{|p{7.5cm}|p{5.9cm}|}
+		\hline
+		\textbf{Comando} &
+		\textbf{Propósito} \\ \hline
+		
+		\texttt{python -m pytest -q} &
+		Ejecutar las pruebas con una salida resumida. \\ \hline
+		
+		\texttt{python -m pytest -v} &
+		Ejecutar las pruebas con información detallada. \\ \hline
+		
+		\texttt{python -m pytest tests/unit/} &
+		Ejecutar las pruebas unitarias. \\ \hline
+		
+		\texttt{python -m pytest tests/integration/} &
+		Ejecutar las pruebas de integración. \\ \hline
+		
+		\texttt{python -m pytest tests/v2/} &
+		Ejecutar las pruebas de la versión V2. \\ \hline
+		
+		\texttt{python -m pytest --collect-only} &
+		Consultar los casos de prueba reconocidos por Pytest
+		sin ejecutarlos. \\ \hline
+	\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:backend_ejecucion_pruebas} presenta la
+evidencia de ejecución local de las pruebas automatizadas
+del backend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/01_backend_ejecucion_pruebas.png}
+		\caption{Ejecución local de pruebas automatizadas del backend}
+		\label{fig:backend_ejecucion_pruebas}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Medición de cobertura}
+
+La medición de cobertura del backend se realiza mediante
+la extensión pytest-cov, la cual permite identificar las
+instrucciones de código ejercitadas durante la ejecución de
+las pruebas automatizadas.
+
+Para obtener una medición local centrada en el directorio
+\texttt{application/}, se utiliza el siguiente comando:
+
+\begin{verbatim}
+	python -m pytest --cov=application --cov-report=term-missing -q
+\end{verbatim}
+
+El reporte generado permite consultar los archivos evaluados,
+la cantidad de instrucciones identificadas, las instrucciones
+no cubiertas y el porcentaje de cobertura correspondiente.
+
+La Tabla~\ref{tab:indicadores_cobertura_backend} describe los
+principales indicadores del reporte.
+
+\begin{table}[H]
+	\centering
+	\caption{Indicadores de cobertura del backend}
+	\label{tab:indicadores_cobertura_backend}
+	\small
+	\begin{tabular}{|p{3.5cm}|p{9.9cm}|}
+		\hline
+		\textbf{Indicador} &
+		\textbf{Descripción} \\ \hline
+		
+		Name &
+		Archivo o módulo de código evaluado. \\ \hline
+		
+		Stmts &
+		Cantidad de instrucciones ejecutables identificadas.
+		\\ \hline
+		
+		Miss &
+		Cantidad de instrucciones que no fueron ejercitadas
+		durante las pruebas. \\ \hline
+		
+		Cover &
+		Porcentaje de cobertura calculado para el archivo
+		o conjunto de archivos evaluados. \\ \hline
+		
+		Missing &
+		Líneas de código que no fueron cubiertas por las
+		pruebas ejecutadas. \\ \hline
+	\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:backend_cobertura} presenta la evidencia
+del reporte de cobertura obtenido durante la ejecución local.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/02_backend_cobertura.png}
+		\caption{Reporte local de cobertura de código del backend}
+		\label{fig:backend_cobertura}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+La cobertura constituye un indicador complementario de calidad
+y no garantiza por sí sola la ausencia de defectos en el sistema.
+
+Durante el mantenimiento del backend se recomienda utilizar
+este indicador para identificar componentes críticos que
+requieran pruebas adicionales.
+
+% ============================================================
+% 8.3 PRUEBAS DEL FRONTEND
+% ============================================================
+
+\subsection{Pruebas automatizadas del frontend}
+\label{subsec:pruebas_frontend}
+
+El frontend utiliza Vitest como herramienta principal para la
+ejecución de pruebas automatizadas de los componentes React,
+servicios de comunicación, formularios y mecanismos de
+autenticación.
+
+La configuración de ejecución se encuentra asociada al archivo
+\texttt{vite.config.js} y a los scripts definidos en
+\texttt{package.json}.
+
+\subsubsection{Organización de las pruebas}
+
+Las pruebas automatizadas se encuentran centralizadas en el
+directorio \texttt{tests/} del repositorio Rhyzome-Front.
+
+Su estructura general se presenta a continuación.
+
+\begin{verbatim}
+	tests/
+	|-- setup.js
+	|-- auth/
+	|-- integration/
+	`-- unit/
+	|-- components/
+	|-- forms/
+	`-- services/
+\end{verbatim}
+
+La Tabla~\ref{tab:organizacion_pruebas_frontend} presenta
+la distribución de los archivos identificados.
+
+\begin{table}[H]
+	\centering
+	\caption{Organización de las pruebas del frontend}
+	\label{tab:organizacion_pruebas_frontend}
+	\small
+	\begin{tabular}{|p{3.5cm}|p{2.0cm}|p{7.9cm}|}
+		\hline
+		\textbf{Ubicación} &
+		\textbf{Archivos de prueba} &
+		\textbf{Responsabilidad} \\ \hline
+		
+		\texttt{auth/} &
+		3 &
+		Contexto de autenticación y protección de rutas.
+		\\ \hline
+		
+		\texttt{integration/} &
+		1 &
+		Integración con los servicios API de generación
+		de mapas. \\ \hline
+		
+		\texttt{unit/components/} &
+		7 &
+		Componentes visuales, renderizado, historial,
+		leyendas y diálogos. \\ \hline
+		
+		\texttt{unit/forms/} &
+		4 &
+		Formularios de inicio de sesión, registro y
+		recuperación de contraseña. \\ \hline
+		
+		\texttt{unit/services/} &
+		1 &
+		Servicio de almacenamiento de mapas. \\ \hline
+		
+		\textbf{Total} &
+		\textbf{16} &
+		Archivos identificados como pruebas automatizadas.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+El archivo \texttt{setup.js} corresponde a la configuración
+auxiliar de las pruebas y no se incluye dentro del total de
+archivos de prueba.
+
+\subsubsection{Componentes evaluados}
+
+La Tabla~\ref{tab:componentes_pruebas_frontend} presenta
+algunos de los archivos representativos de las pruebas
+automatizadas del frontend.
+
+\begin{table}[H]
+	\centering
+	\caption{Archivos representativos de pruebas del frontend}
+	\label{tab:componentes_pruebas_frontend}
+	\small
+	\begin{tabular}{|p{7.1cm}|p{6.3cm}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Componente evaluado} \\ \hline
+		
+		\texttt{AuthContext.test.jsx} &
+		Contexto de autenticación. \\ \hline
+		
+		\texttt{ProtectedRoute.test.jsx} &
+		Protección de rutas privadas. \\ \hline
+		
+		\texttt{mapsApi.test.js} &
+		Comunicación con los servicios API. \\ \hline
+		
+		\texttt{MapHistory.test.jsx} &
+		Historial de mapas. \\ \hline
+		
+		\texttt{MapRenderer.test.jsx} &
+		Renderizado de mapas. \\ \hline
+		
+		\texttt{MapViewer.test.jsx} &
+		Visualización de mapas. \\ \hline
+		
+		\texttt{MetricTooltip.test.jsx} &
+		Información complementaria de métricas. \\ \hline
+		
+		\texttt{UnsavedMapDialog.test.jsx} &
+		Diálogo asociado a mapas no guardados. \\ \hline
+		
+		\texttt{Login.test.jsx} &
+		Formulario de inicio de sesión. \\ \hline
+		
+		\texttt{Register.test.jsx} &
+		Formulario de registro. \\ \hline
+		
+		\texttt{ForgotPassword.test.jsx} &
+		Solicitud de recuperación de contraseña. \\ \hline
+		
+		\texttt{ResetPassword.test.jsx} &
+		Restablecimiento de contraseña. \\ \hline
+		
+		\texttt{mapsStorage.test.js} &
+		Servicio de almacenamiento de mapas. \\ \hline
+	\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Ejecución local de pruebas}
+
+Para ejecutar las pruebas del frontend se debe disponer de
+Node.js y de las dependencias definidas en el repositorio.
+
+Desde el directorio raíz de Rhyzome-Front, las dependencias
+pueden instalarse mediante:
+
+\begin{verbatim}
+	npm ci
+\end{verbatim}
+
+La ejecución de las pruebas automatizadas se puede realizar
+directamente mediante Vitest:
+
+\begin{verbatim}
+	npx vitest run
+\end{verbatim}
+
+La opción \texttt{run} permite ejecutar las pruebas una sola
+vez, sin mantener activo el modo de observación de cambios.
+
+La Tabla~\ref{tab:comandos_pruebas_frontend} presenta los
+principales comandos disponibles para la ejecución y
+verificación del frontend.
+
+\begin{table}[H]
+	\centering
+	\caption{Comandos de pruebas y verificación del frontend}
+	\label{tab:comandos_pruebas_frontend}
+	\small
+	\begin{tabular}{|p{6.8cm}|p{6.6cm}|}
+		\hline
+		\textbf{Comando} &
+		\textbf{Propósito} \\ \hline
+		
+		\texttt{npm ci} &
+		Instalar las dependencias utilizando el archivo
+		de bloqueo de versiones. \\ \hline
+		
+		\texttt{npx vitest run} &
+		Ejecutar las pruebas automatizadas una sola vez.
+		\\ \hline
+		
+		\texttt{npx vitest run --coverage} &
+		Ejecutar las pruebas y obtener la medición de
+		cobertura. \\ \hline
+		
+		\texttt{npm run test:report} &
+		Ejecutar el script de pruebas y generación de
+		reportes utilizado por el pipeline de integración
+		continua. \\ \hline
+		
+		\texttt{npm run build} &
+		Verificar la compilación de la aplicación para
+		producción. \\ \hline
+	\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:frontend_ejecucion_pruebas} presenta
+la evidencia de ejecución local de las pruebas automatizadas
+del frontend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/03_frontend_ejecucion_pruebas.png}
+		\caption{Ejecución local de pruebas automatizadas del frontend}
+		\label{fig:frontend_ejecucion_pruebas}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Medición de cobertura}
+
+Vitest permite generar reportes de cobertura para identificar
+los componentes y las instrucciones de código ejercitados
+durante las pruebas automatizadas del frontend.
+
+La medición local se realiza mediante:
+
+\begin{verbatim}
+	npx vitest run --coverage
+\end{verbatim}
+
+Los indicadores principales del reporte se presentan en la
+Tabla~\ref{tab:indicadores_cobertura_frontend}.
+
+\begin{table}[H]
+	\centering
+	\caption{Indicadores de cobertura del frontend}
+	\label{tab:indicadores_cobertura_frontend}
+	\small
+	\begin{tabular}{|p{3.5cm}|p{9.9cm}|}
+		\hline
+		\textbf{Indicador} &
+		\textbf{Descripción} \\ \hline
+		
+		Statements &
+		Porcentaje de instrucciones de código ejercitadas.
+		\\ \hline
+		
+		Branches &
+		Porcentaje de ramas condicionales ejercitadas.
+		\\ \hline
+		
+		Functions &
+		Porcentaje de funciones ejecutadas durante las
+		pruebas. \\ \hline
+		
+		Lines &
+		Porcentaje de líneas de código cubiertas. \\ \hline
+		
+		Uncovered Lines &
+		Identificación de las líneas que no fueron
+		ejercitadas durante las pruebas. \\ \hline
+	\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:frontend_cobertura} presenta la evidencia
+del reporte de cobertura obtenido durante la ejecución local
+de las pruebas del frontend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/04_frontend_cobertura.png}
+		\caption{Reporte local de cobertura de código del frontend}
+		\label{fig:frontend_cobertura}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+% ============================================================
+% 8.4 INTEGRACIÓN CONTINUA
+% ============================================================
+
+\subsection{Integración continua con GitHub Actions}
+\label{subsec:integracion_continua}
+
+Rhyzome utiliza GitHub Actions para automatizar la ejecución
+de pruebas y la generación de reportes asociados a los cambios
+realizados en los repositorios de código fuente.
+
+Cada repositorio dispone de un workflow independiente,
+almacenado en el directorio \texttt{.github/workflows/}.
+
+Estos workflows permiten verificar el comportamiento de los
+componentes en ambientes de ejecución controlados, reduciendo
+la dependencia de las configuraciones particulares de los
+equipos de desarrollo.
+
+\subsubsection{Pipeline de integración continua del backend}
+
+El workflow del backend se encuentra definido en:
+
+\begin{verbatim}
+	.github/workflows/backend-ci.yml
+\end{verbatim}
+
+Su nombre de ejecución es \textit{Rhyzome Backend - CI}
+y contiene un job denominado \texttt{backend-tests}.
+
+El pipeline realiza la descarga del repositorio, la configuración
+del entorno de Python, la instalación de dependencias, la
+ejecución de pruebas y la generación de reportes.
+
+La Tabla~\ref{tab:pipeline_backend} describe sus etapas.
+
+\begin{table}[H]
+	\centering
+	\caption{Etapas del pipeline de integración continua del backend}
+	\label{tab:pipeline_backend}
+	\small
+	\begin{tabular}{|p{0.8cm}|p{4.2cm}|p{8.4cm}|}
+		\hline
+		\textbf{N.} &
+		\textbf{Etapa} &
+		\textbf{Descripción} \\ \hline
+		
+		1 &
+		Descargar repositorio &
+		Obtiene el código fuente mediante
+		\texttt{actions/checkout@v4}. \\ \hline
+		
+		2 &
+		Configurar Python &
+		Configura Python 3.11 mediante
+		\texttt{actions/setup-python@v5} y habilita
+		la caché de dependencias pip. \\ \hline
+		
+		3 &
+		Instalar dependencias &
+		Actualiza pip e instala las dependencias definidas
+		en \texttt{requirements-dev.txt}. \\ \hline
+		
+		4 &
+		Crear carpeta de reportes &
+		Prepara el directorio \texttt{reports/} para
+		almacenar los resultados. \\ \hline
+		
+		5 &
+		Ejecutar pruebas &
+		Ejecuta Pytest y genera reportes de pruebas y
+		cobertura de código. \\ \hline
+		
+		6 &
+		Almacenar reportes &
+		Publica los resultados como artefactos mediante
+		\texttt{actions/upload-artifact@v4}. \\ \hline
+	\end{tabular}
+\end{table}
+
+El comando principal de ejecución definido en el workflow
+es el siguiente:
+
+\begin{verbatim}
+	python -m pytest -v \
+	--junitxml=reports/report_unit.xml \
+	--html=reports/pruebas.html \
+	--self-contained-html \
+	--cov=application \
+	--cov=services \
+	--cov=experiment \
+	--cov-report=term-missing \
+	--cov-report=html:reports/coverage \
+	--cov-report=xml:reports/coverage.xml
+\end{verbatim}
+
+A diferencia de la medición local presentada anteriormente,
+el pipeline incluye los directorios \texttt{application/},
+\texttt{services/} y \texttt{experiment/} dentro del alcance
+de cobertura.
+
+Por esta razón, los porcentajes obtenidos mediante ambos
+procedimientos no deben compararse directamente sin considerar
+los módulos incluidos en cada medición.
+
+Los reportes se publican mediante un artefacto denominado
+\texttt{rhyzome-backend-reports}, con un periodo de retención
+configurado de 30 días.
+
+La Figura~\ref{fig:backend_github_actions} presenta la
+evidencia de ejecución del pipeline del backend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/05_backend_github_actions.png}
+		\caption{Ejecución del pipeline de integración continua del backend}
+		\label{fig:backend_github_actions}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Pipeline de integración continua del frontend}
+
+El workflow del frontend se encuentra definido en:
+
+\begin{verbatim}
+	.github/workflows/frontend-tests.yml
+\end{verbatim}
+
+Su nombre de ejecución es \textit{Rhyzome Frontend - CI}
+y contiene un job denominado \texttt{tests}.
+
+Además de ejecutar las pruebas automatizadas y generar reportes
+de cobertura, el pipeline verifica la compilación del frontend
+para producción.
+
+La Tabla~\ref{tab:pipeline_frontend} describe sus etapas.
+
+\begin{table}[H]
+	\centering
+	\caption{Etapas del pipeline de integración continua del frontend}
+	\label{tab:pipeline_frontend}
+	\small
+	\begin{tabular}{|p{0.8cm}|p{4.2cm}|p{8.4cm}|}
+		\hline
+		\textbf{N.} &
+		\textbf{Etapa} &
+		\textbf{Descripción} \\ \hline
+		
+		1 &
+		Descargar repositorio &
+		Obtiene el código fuente mediante
+		\texttt{actions/checkout@v4}. \\ \hline
+		
+		2 &
+		Configurar Node.js &
+		Configura Node.js 22 mediante
+		\texttt{actions/setup-node@v4} y habilita
+		la caché de npm. \\ \hline
+		
+		3 &
+		Instalar dependencias &
+		Ejecuta \texttt{npm ci} para instalar las
+		dependencias del proyecto. \\ \hline
+		
+		4 &
+		Diagnosticar configuración &
+		Consulta la rama, el commit, la configuración
+		de Vitest y los archivos de prueba reconocidos.
+		\\ \hline
+		
+		5 &
+		Ejecutar pruebas &
+		Ejecuta \texttt{npm run test:report} para
+		obtener los resultados y reportes de cobertura.
+		\\ \hline
+		
+		6 &
+		Compilar aplicación &
+		Ejecuta \texttt{npm run build} para verificar
+		la compilación del frontend. \\ \hline
+		
+		7 &
+		Almacenar reportes &
+		Publica los resultados de pruebas y cobertura
+		como artefactos de GitHub Actions. \\ \hline
+	\end{tabular}
+\end{table}
+
+El workflow utiliza variables de entorno ficticias para
+proporcionar la configuración requerida durante la ejecución
+de las pruebas, sin incorporar credenciales reales de los
+servicios desplegados.
+
+La Tabla~\ref{tab:variables_ci_frontend} presenta las
+variables definidas.
+
+\begin{table}[H]
+	\centering
+	\caption{Variables de entorno utilizadas por el pipeline del frontend}
+	\label{tab:variables_ci_frontend}
+	\small
+	\begin{tabular}{|p{6.0cm}|p{7.4cm}|}
+		\hline
+		\textbf{Variable} &
+		\textbf{Valor de prueba} \\ \hline
+		
+		\texttt{VITE\_API\_BASE\_URL} &
+		\texttt{https://example.test} \\ \hline
+		
+		\texttt{VITE\_SUPABASE\_URL} &
+		\texttt{https://example.supabase.co} \\ \hline
+		
+		\texttt{VITE\_SUPABASE\_ANON\_KEY} &
+		\texttt{dummy-test-key} \\ \hline
+	\end{tabular}
+\end{table}
+
+Estos valores corresponden exclusivamente al ambiente de
+integración continua y no deben utilizarse como configuración
+de producción.
+
+Los reportes se almacenan mediante un artefacto cuyo nombre
+incluye el identificador de la ejecución de GitHub Actions,
+con un periodo de retención configurado de 14 días.
+
+La Figura~\ref{fig:frontend_github_actions} presenta la
+evidencia de ejecución del pipeline del frontend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{pruebas_control_versiones/06_frontend_github_actions.png}
+		\caption{Ejecución del pipeline de integración continua del frontend}
+		\label{fig:frontend_github_actions}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Configuración de los pipelines}
+
+Los workflows del backend y frontend comparten el propósito
+de automatizar la verificación de los cambios realizados en
+los repositorios, aunque presentan diferencias en sus
+entornos de ejecución y mecanismos de activación.
+
+La Tabla~\ref{tab:comparacion_pipelines} consolida sus
+principales características.
+
+\begin{table}[H]
+	\centering
+	\caption{Configuración de los pipelines de integración continua}
+	\label{tab:comparacion_pipelines}
+	\small
+	\begin{tabular}{|p{4.0cm}|p{4.7cm}|p{4.7cm}|}
+		\hline
+		\textbf{Característica} &
+		\textbf{Backend} &
+		\textbf{Frontend} \\ \hline
+		
+		Sistema operativo &
+		\texttt{ubuntu-latest} &
+		\texttt{ubuntu-latest} \\ \hline
+		
+		Entorno de ejecución &
+		Python 3.11 &
+		Node.js 22 \\ \hline
+		
+		Gestor de dependencias &
+		pip &
+		npm \\ \hline
+		
+		Herramienta de pruebas &
+		Pytest &
+		Vitest \\ \hline
+		
+		Medición de cobertura &
+		pytest-cov &
+		Vitest \\ \hline
+		
+		Activación por push &
+		\texttt{desarrollo},
+		\texttt{release},
+		\texttt{master} &
+		\texttt{develop},
+		\texttt{desarrollo},
+		\texttt{release},
+		\texttt{master} \\ \hline
+		
+		Activación por Pull Request &
+		\texttt{release} y
+		\texttt{master} &
+		Sin filtro explícito de ramas \\ \hline
+		
+		Activación manual &
+		Configurada &
+		No configurada \\ \hline
+		
+		Compilación explícita &
+		No aplica como etapa del workflow &
+		\texttt{npm run build} \\ \hline
+		
+		Caché de dependencias &
+		Habilitada &
+		Habilitada \\ \hline
+		
+		Tiempo máximo explícito &
+		No definido &
+		15 minutos \\ \hline
+		
+		Retención de artefactos &
+		30 días &
+		14 días \\ \hline
+	\end{tabular}
+\end{table}
+
+Los workflows corresponden a mecanismos de integración continua.
+La publicación de los componentes en Render y Vercel se
+administra mediante las configuraciones de despliegue descritas
+en la sección correspondiente de este manual.
+
+\subsubsection{Consulta y conservación de reportes}
+
+Los reportes generados durante las ejecuciones automatizadas
+permiten consultar los resultados de las pruebas y analizar
+posibles fallos introducidos durante la evolución del sistema.
+
+La Tabla~\ref{tab:reportes_integracion_continua} presenta los
+principales archivos y directorios configurados para su
+publicación como artefactos.
+
+\begin{table}[H]
+	\centering
+	\caption{Reportes generados por los pipelines}
+	\label{tab:reportes_integracion_continua}
+	\small
+	\begin{tabular}{|p{2.3cm}|p{5.8cm}|p{5.3cm}|}
+		\hline
+		\textbf{Componente} &
+		\textbf{Archivo o directorio} &
+		\textbf{Propósito} \\ \hline
+		
+		Backend &
+		\texttt{reports/report\_unit.xml} &
+		Resultados estructurados en formato JUnit XML.
+		\\ \hline
+		
+		Backend &
+		\texttt{reports/pruebas.html} &
+		Consulta visual de los resultados de pruebas.
+		\\ \hline
+		
+		Backend &
+		\texttt{reports/coverage/} &
+		Reporte HTML de cobertura. \\ \hline
+		
+		Backend &
+		\texttt{reports/coverage.xml} &
+		Reporte estructurado de cobertura. \\ \hline
+		
+		Frontend &
+		\texttt{reports/junit.xml} &
+		Resultados estructurados de las pruebas. \\ \hline
+		
+		Frontend &
+		\texttt{coverage/} &
+		Reportes de cobertura del frontend. \\ \hline
+	\end{tabular}
+\end{table}
+
+Para consultar los reportes se debe realizar el siguiente
+procedimiento:
+
+\begin{enumerate}
+	\item Ingresar al repositorio correspondiente en GitHub.
+	\item Seleccionar la sección \textit{Actions}.
+	\item Seleccionar el workflow del backend o frontend.
+	\item Abrir la ejecución que se desea consultar.
+	\item Revisar el estado de las etapas y sus registros.
+	\item Descargar los artefactos disponibles, cuando sea
+	necesario.
+\end{enumerate}
+
+Ambos workflows utilizan la condición \texttt{if: always()}
+en la etapa de publicación de artefactos. Esta configuración
+permite intentar conservar los reportes disponibles incluso
+cuando alguna etapa anterior presenta errores.
+
+Los artefactos están sujetos al periodo de retención definido
+en cada workflow. Por esta razón, los resultados que deban
+conservarse como evidencia permanente deben descargarse antes
+de su eliminación automática.
+
+\FloatBarrier
+
+% ============================================================
+% 8.5 CONTROL DE VERSIONES
+% ============================================================
+
+\subsection{Gestión y control de versiones}
+\label{subsec:gestion_control_versiones}
+
+La gestión del código fuente de Rhyzome se realiza mediante
+Git y GitHub, utilizando repositorios independientes para
+los componentes backend y frontend.
+
+Esta separación permite mantener historiales de cambios
+independientes, organizar el desarrollo de funcionalidades
+y ejecutar procesos de integración continua específicos
+para cada componente.
+
+\subsubsection{Repositorios de código fuente}
+
+La Tabla~\ref{tab:repositorios_control_versiones} presenta
+los repositorios principales asociados al sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Repositorios asociados al control de versiones}
+	\label{tab:repositorios_control_versiones}
+	\small
+	\begin{tabular}{|p{4.0cm}|p{9.4cm}|}
+		\hline
+		\textbf{Repositorio} &
+		\textbf{Ubicación} \\ \hline
+		
+		Rhyzome-Back &
+		\url{https://github.com/s4bb4k/Rhyzome-Back}
+		\\ \hline
+		
+		Rhyzome-Front &
+		\url{https://github.com/s4bb4k/Rhyzome-Front}
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Estrategia de ramas}
+
+La estructura de ramas identificada en los repositorios
+permite separar el desarrollo de funcionalidades, la
+integración de cambios y la preparación de versiones
+del sistema.
+
+La Tabla~\ref{tab:estrategia_ramas_tecnico} describe el
+propósito de las principales ramas utilizadas.
+
+\begin{table}[H]
+	\centering
+	\caption{Estrategia de ramas de los repositorios}
+	\label{tab:estrategia_ramas_tecnico}
+	\small
+	\begin{tabular}{|p{3.5cm}|p{9.9cm}|}
+		\hline
+		\textbf{Rama} &
+		\textbf{Propósito} \\ \hline
+		
+		\texttt{master} &
+		Mantener el código integrado correspondiente a
+		las versiones liberadas del sistema. \\ \hline
+		
+		\texttt{release} &
+		Preparar e integrar los cambios asociados a una
+		liberación. \\ \hline
+		
+		\texttt{develop} &
+		Consolidar las funcionalidades desarrolladas
+		antes de su incorporación a una liberación.
+		\\ \hline
+		
+		\texttt{feature/*} &
+		Desarrollar funcionalidades, correcciones y
+		mejoras específicas de manera independiente.
+		\\ \hline
+		
+		\texttt{HU-*} &
+		Organizar cambios asociados a historias de
+		usuario del proyecto. \\ \hline
+	\end{tabular}
+\end{table}
+
+El flujo de integración observado en el historial de los
+repositorios puede representarse de la siguiente manera:
+
+\begin{verbatim}
+	feature/* o HU-*
+	|
+	v
+	develop
+	|
+	v
+	release
+	|
+	v
+	master
+\end{verbatim}
+
+La integración de cambios se realiza mediante Pull Requests,
+lo cual permite conservar la trazabilidad de las modificaciones
+incorporadas entre las diferentes ramas.
+
+Este flujo representa la estrategia identificada en el
+historial de los repositorios y no implica necesariamente
+la existencia de reglas de protección de ramas configuradas
+en GitHub.
+
+\subsubsection{Estado de los repositorios}
+
+Como parte de la elaboración del manual técnico, se consultaron
+las ramas, etiquetas y últimos commits disponibles en los
+repositorios del backend y frontend.
+
+La Tabla~\ref{tab:estado_repositorios_tecnico} presenta
+el estado identificado durante la consulta realizada el
+6 de diciembre de 2026.
+
+\begin{table}[H]
+	\centering
+	\caption{Estado de los repositorios al momento de la documentación}
+	\label{tab:estado_repositorios_tecnico}
+	\small
+	\begin{tabular}{|p{4.0cm}|p{4.7cm}|p{4.7cm}|}
+		\hline
+		\textbf{Característica} &
+		\textbf{Backend} &
+		\textbf{Frontend} \\ \hline
+		
+		Rama activa local &
+		\texttt{master} &
+		\texttt{master} \\ \hline
+		
+		Rama de desarrollo &
+		\texttt{develop} &
+		\texttt{develop} \\ \hline
+		
+		Rama de liberación remota &
+		\texttt{origin/release} &
+		\texttt{origin/release} \\ \hline
+		
+		Referencia HEAD remota &
+		\texttt{origin/feature/base} &
+		\texttt{origin/master} \\ \hline
+		
+		Etiqueta local identificada &
+		\texttt{v1.0.0} &
+		\texttt{v1.0.0} \\ \hline
+		
+		Último commit consultado &
+		\texttt{b1020f5} &
+		\texttt{c85434e} \\ \hline
+		
+		Último Pull Request
+		identificado en master &
+		\#29 &
+		\#21 \\ \hline
+	\end{tabular}
+\end{table}
+
+La información presentada corresponde a una instantánea del
+estado de los repositorios y puede variar como resultado
+de futuras modificaciones, integraciones o liberaciones.
+
+\subsubsection{Trazabilidad de cambios del backend}
+
+El historial del backend permite identificar operaciones
+de integración entre las ramas de desarrollo, liberación
+y producción, así como modificaciones relacionadas con los
+artefactos del componente experimental.
+
+La Tabla~\ref{tab:historial_commits_backend} presenta los
+últimos cinco commits identificados durante la consulta.
+
+\begin{table}[H]
+	\centering
+	\caption{Últimos commits consultados del backend}
+	\label{tab:historial_commits_backend}
+	\small
+	\begin{tabular}{|p{2.4cm}|p{11.0cm}|}
+		\hline
+		\textbf{Commit} &
+		\textbf{Descripción resumida} \\ \hline
+		
+		\texttt{b1020f5} &
+		Integración del Pull Request \#29 desde la rama
+		release. \\ \hline
+		
+		\texttt{68e6f3b} &
+		Integración del Pull Request \#28 desde la rama
+		develop. \\ \hline
+		
+		\texttt{00dbad8} &
+		Integración del Pull Request \#27 asociado a
+		cambios en los artefactos del experimento.
+		\\ \hline
+		
+		\texttt{ed68234} &
+		Cambio de nombre del archivo manifest. \\ \hline
+		
+		\texttt{3cafba8} &
+		Integración del Pull Request \#26 desde la rama
+		release. \\ \hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Trazabilidad de cambios del frontend}
+
+El historial del frontend permite identificar la incorporación
+de mejoras relacionadas con el renderizado de mapas V2 y
+su posterior integración entre las ramas de desarrollo,
+liberación y producción.
+
+La Tabla~\ref{tab:historial_commits_frontend} presenta los
+últimos cinco commits identificados.
+
+\begin{table}[H]
+	\centering
+	\caption{Últimos commits consultados del frontend}
+	\label{tab:historial_commits_frontend}
+	\small
+	\begin{tabular}{|p{2.4cm}|p{11.0cm}|}
+		\hline
+		\textbf{Commit} &
+		\textbf{Descripción resumida} \\ \hline
+		
+		\texttt{c85434e} &
+		Integración del Pull Request \#21 desde la rama
+		release. \\ \hline
+		
+		\texttt{49a2920} &
+		Integración del Pull Request \#20 desde la rama
+		develop. \\ \hline
+		
+		\texttt{a0b2960} &
+		Integración del Pull Request \#19 desde la rama
+		feature/rediseno\_front. \\ \hline
+		
+		\texttt{16d0d8a} &
+		Mejoras del renderizado V2 de mazmorras mediante
+		nuevos estilos de suelo, muros y decoraciones.
+		\\ \hline
+		
+		\texttt{605bcc7} &
+		Integración del Pull Request \#18 desde la rama
+		feature/rediseno\_front. \\ \hline
+	\end{tabular}
+\end{table}
+
+El historial identificado evidencia la utilización de Pull
+Requests como mecanismo de integración de cambios y permite
+relacionar las modificaciones funcionales con las versiones
+incorporadas a la rama principal.
+
+\subsubsection{Etiquetado y consulta de versiones}
+
+Durante la revisión de los repositorios se identificó la
+etiqueta local \texttt{v1.0.0} tanto en el backend como en
+el frontend.
+
+La versión funcional V2 documentada en este manual no debe
+confundirse con las etiquetas Git existentes. La identificación
+funcional de una versión del sistema y su etiquetado dentro
+del repositorio constituyen mecanismos relacionados, pero
+independientes.
+
+Para consultar las ramas, etiquetas e historial de cambios
+se pueden utilizar los comandos presentados en la
+Tabla~\ref{tab:comandos_control_versiones}.
+
+\begin{table}[H]
+	\centering
+	\caption{Comandos de consulta y control de versiones}
+	\label{tab:comandos_control_versiones}
+	\small
+	\begin{tabular}{|p{6.0cm}|p{7.4cm}|}
+		\hline
+		\textbf{Comando} &
+		\textbf{Propósito} \\ \hline
+		
+		\texttt{git status} &
+		Consultar el estado del directorio de trabajo.
+		\\ \hline
+		
+		\texttt{git branch -a} &
+		Consultar las ramas locales y las referencias
+		de seguimiento remoto disponibles. \\ \hline
+		
+		\texttt{git tag --list} &
+		Consultar las etiquetas disponibles localmente.
+		\\ \hline
+		
+		\texttt{git log -5 --oneline} &
+		Consultar los últimos cinco commits. \\ \hline
+		
+		\texttt{git rev-parse HEAD} &
+		Identificar el commit activo del repositorio.
+		\\ \hline
+		
+		\texttt{git remote -v} &
+		Consultar los repositorios remotos configurados.
+		\\ \hline
+		
+		\texttt{git fetch --all --tags} &
+		Actualizar las referencias remotas y etiquetas
+		disponibles. \\ \hline
+	\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+% ============================================================
+% 8.6 MANTENIMIENTO DE PRUEBAS
+% ============================================================
+
+\subsection{Mantenimiento de las pruebas automatizadas}
+\label{subsec:mantenimiento_pruebas}
+
+El mantenimiento de las pruebas automatizadas debe realizarse
+de manera conjunta con la evolución de los componentes del
+sistema, procurando conservar la coherencia entre el código
+fuente, los contratos de comunicación, los algoritmos de
+generación y los mecanismos de integración continua.
+
+\subsubsection{Procedimiento de mantenimiento}
+
+Ante la incorporación de una nueva funcionalidad o la
+modificación de un componente existente, se recomienda
+realizar el siguiente procedimiento:
+
+\begin{enumerate}
+	\item Identificar los componentes afectados por el cambio.
+	\item Revisar las pruebas automatizadas existentes.
+	\item Actualizar o incorporar los casos de prueba necesarios.
+	\item Ejecutar localmente las pruebas relacionadas con
+	el componente modificado.
+	\item Ejecutar el conjunto general de pruebas del repositorio.
+	\item Revisar los resultados y reportes de cobertura.
+	\item Registrar los cambios mediante Git.
+	\item Crear el Pull Request correspondiente.
+	\item Verificar el resultado del pipeline de integración
+	continua.
+	\item Integrar los cambios de acuerdo con la estrategia
+	de ramas del proyecto.
+\end{enumerate}
+
+Este procedimiento busca reducir la incorporación de
+regresiones y facilitar la identificación de errores antes
+de liberar nuevas versiones del sistema.
+
+\subsubsection{Verificaciones según el componente modificado}
+
+La Tabla~\ref{tab:mantenimiento_pruebas_componentes} presenta
+las verificaciones recomendadas según el alcance de los
+cambios realizados.
+
+\begin{table}[H]
+	\centering
+	\caption{Verificaciones recomendadas durante el mantenimiento}
+	\label{tab:mantenimiento_pruebas_componentes}
+	\small
+	\begin{tabular}{|p{4.5cm}|p{8.9cm}|}
+		\hline
+		\textbf{Componente modificado} &
+		\textbf{Verificación recomendada} \\ \hline
+		
+		Generadores procedurales &
+		Ejecutar pruebas unitarias y de regresión de los
+		algoritmos afectados. \\ \hline
+		
+		Perfiles de complejidad &
+		Verificar los perfiles y las pruebas de generación
+		adaptativa. \\ \hline
+		
+		Modelo de aprendizaje automático &
+		Verificar la carga del artefacto, la extracción de
+		características y la integración del modelo. \\ \hline
+		
+		Servicios API &
+		Ejecutar pruebas de integración y verificar los
+		contratos de solicitud y respuesta. \\ \hline
+		
+		Autenticación &
+		Verificar el contexto de autenticación, los
+		formularios y la protección de rutas. \\ \hline
+		
+		Renderizado de mapas &
+		Ejecutar las pruebas de los componentes visuales
+		afectados y realizar una validación visual. \\ \hline
+		
+		Persistencia de mapas &
+		Verificar el servicio de almacenamiento y las
+		operaciones autorizadas sobre los datos. \\ \hline
+		
+		Dependencias &
+		Ejecutar las pruebas generales y verificar la
+		compatibilidad del ambiente de ejecución. \\ \hline
+		
+		Workflows de CI &
+		Verificar la ejecución del pipeline y la generación
+		de los artefactos esperados. \\ \hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Consideraciones de mantenimiento identificadas}
+
+Durante la revisión de las configuraciones de integración
+continua y del estado de los repositorios se identificaron
+algunos aspectos que pueden ser considerados en futuras
+actividades de mantenimiento.
+
+Estos aspectos no representan necesariamente fallos
+funcionales de la versión documentada, sino oportunidades
+para mejorar la consistencia de los mecanismos de
+aseguramiento de calidad y control de versiones.
+
+\begin{table}[H]
+	\centering
+	\caption{Consideraciones de mantenimiento de pruebas y versiones}
+	\label{tab:consideraciones_mantenimiento_pruebas}
+	\small
+	\begin{tabular}{|p{1.2cm}|p{5.5cm}|p{6.7cm}|}
+		\hline
+		\textbf{ID} &
+		\textbf{Aspecto identificado} &
+		\textbf{Recomendación} \\ \hline
+		
+		CM-01 &
+		El workflow del backend contempla la rama
+		\texttt{desarrollo}, mientras que el repositorio
+		presenta la rama \texttt{develop}. &
+		Alinear los eventos de activación del workflow
+		con la estrategia de ramas utilizada. \\ \hline
+		
+		CM-02 &
+		La referencia remota HEAD del backend apunta
+		a \texttt{origin/feature/base}. &
+		Verificar la configuración de la rama
+		predeterminada y actualizar la referencia
+		local si corresponde. \\ \hline
+		
+		CM-03 &
+		La etiqueta local identificada en ambos
+		repositorios corresponde a \texttt{v1.0.0}. &
+		Definir una estrategia de etiquetado coherente
+		con las versiones funcionales y liberaciones
+		del sistema. \\ \hline
+		
+		CM-04 &
+		La cobertura local del backend y la cobertura
+		del pipeline utilizan alcances diferentes. &
+		Unificar el alcance de medición cuando se
+		requiera comparar resultados entre ambientes.
+		\\ \hline
+		
+		CM-05 &
+		Los workflows no establecen explícitamente
+		un umbral mínimo de cobertura. &
+		Evaluar la incorporación de criterios mínimos
+		de cobertura según la evolución del sistema.
+		\\ \hline
+		
+		CM-06 &
+		Los artefactos de integración continua tienen
+		periodos de retención limitados. &
+		Descargar y conservar los reportes relevantes
+		asociados a liberaciones o validaciones
+		importantes. \\ \hline
+	\end{tabular}
+\end{table}
+
+La incorporación de estas recomendaciones debe evaluarse
+según las necesidades de evolución del proyecto y no requiere
+modificar la configuración existente únicamente para efectos
+de la documentación técnica.
+
+\FloatBarrier
+
+% ============================================================
+% EVIDENCIAS TÉCNICAS
+% ============================================================
+
+\subsubsection{Consolidación de evidencias técnicas}
+
+Como respaldo de la información presentada en esta sección,
+se conservaron archivos de texto, configuraciones de los
+workflows y capturas de pantalla correspondientes a las
+pruebas automatizadas y al control de versiones.
+
+Las evidencias documentales se encuentran organizadas en
+el directorio:
+
+\begin{verbatim}
+	evidencias/pruebas_control_versiones/
+\end{verbatim}
+
+La Tabla~\ref{tab:evidencias_pruebas_versiones} presenta
+los archivos asociados a la documentación técnica.
+
+\begin{table}[H]
+	\centering
+	\caption{Evidencias documentales de pruebas y control de versiones}
+	\label{tab:evidencias_pruebas_versiones}
+	\small
+	\begin{tabular}{|p{7.5cm}|p{5.9cm}|}
+		\hline
+		\textbf{Archivo} &
+		\textbf{Contenido} \\ \hline
+		
+		\texttt{01\_backend\_estructura\_pruebas.txt} &
+		Estructura de archivos de prueba del backend.
+		\\ \hline
+		
+		\texttt{02\_frontend\_estructura\_pruebas.txt} &
+		Estructura de archivos de prueba del frontend.
+		\\ \hline
+		
+		\texttt{03\_backend\_workflow.yml} &
+		Configuración del pipeline del backend. \\ \hline
+		
+		\texttt{04\_frontend\_workflow.yml} &
+		Configuración del pipeline del frontend. \\ \hline
+		
+		\texttt{05\_backend\_control\_versiones.txt} &
+		Ramas, etiquetas e historial de commits del
+		backend. \\ \hline
+		
+		\texttt{06\_frontend\_control\_versiones.txt} &
+		Ramas, etiquetas e historial de commits del
+		frontend. \\ \hline
+	\end{tabular}
+\end{table}
+
+Las capturas de pantalla se encuentran organizadas en el
+directorio:
+
+\begin{verbatim}
+	imagenes/pruebas_control_versiones/
+\end{verbatim}
+
+Estas evidencias complementan la información técnica del
+manual y permiten consultar las configuraciones y resultados
+obtenidos durante su elaboración.
+
+En conjunto, las pruebas automatizadas, la integración
+continua y el control de versiones proporcionan mecanismos
+de apoyo para la evolución y mantenimiento de Rhyzome,
+facilitando la identificación de errores, la trazabilidad
+de los cambios y la verificación de los componentes antes
+de su incorporación a nuevas versiones del sistema.
+
+\FloatBarrier

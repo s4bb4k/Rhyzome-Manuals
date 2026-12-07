@@ -1,0 +1,1009 @@
+
+\section{Despliegue y configuración}
+\label{sec:despliegue_configuracion}
+
+\FloatBarrier
+
+El despliegue de Rhyzome se realiza mediante una arquitectura
+distribuida que integra servicios independientes para la
+ejecución del backend, la publicación del frontend y la
+gestión de autenticación y persistencia.
+
+La separación de estos componentes permite administrar
+sus configuraciones, dependencias y ciclos de actualización
+de manera independiente.
+
+Esta sección describe la configuración técnica de los
+ambientes desplegados, los mecanismos de comunicación
+entre servicios y las actividades necesarias para
+mantener su disponibilidad.
+
+Los procedimientos detallados de instalación y
+configuración inicial se encuentran documentados en
+el Manual de Instalación y Configuración
+(RHY-MAN-01).
+
+% ============================================================
+\subsection{Ambientes de despliegue}
+\label{subsec:tecnico_ambientes_despliegue}
+
+Rhyzome dispone de un ambiente de desarrollo local
+y un ambiente de producción desplegado mediante
+servicios en la nube.
+
+El ambiente local permite realizar actividades de
+desarrollo, integración y validación antes de
+publicar modificaciones en los servicios desplegados.
+
+El ambiente de producción proporciona acceso a
+las funcionalidades de la aplicación mediante
+servicios administrados.
+
+La Tabla~\ref{tab:tecnico_ambientes_despliegue}
+presenta la distribución de los componentes
+en los ambientes utilizados.
+
+\begin{table}[H]
+	\centering
+	\caption{Distribución de componentes por ambiente}
+	\label{tab:tecnico_ambientes_despliegue}
+	\small
+	\begin{tabular}{|p{3.5cm}|p{5cm}|p{5cm}|}
+		\hline
+		\textbf{Componente} &
+		\textbf{Desarrollo local} &
+		\textbf{Producción} \\
+		\hline
+		Backend &
+		Python y Flask &
+		Render \\
+		\hline
+		Frontend &
+		React y Vite &
+		Vercel \\
+		\hline
+		Autenticación &
+		Supabase Auth &
+		Supabase Auth \\
+		\hline
+		Persistencia &
+		PostgreSQL mediante Supabase &
+		PostgreSQL mediante Supabase \\
+		\hline
+		Control de versiones &
+		Git &
+		GitHub \\
+		\hline
+		Integración continua &
+		Ejecución local de pruebas &
+		GitHub Actions \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La utilización de Supabase desde el ambiente local
+no implica necesariamente la existencia de una
+base de datos independiente de producción.
+
+Durante las actividades de mantenimiento se debe
+verificar el proyecto de Supabase asociado a cada
+ambiente antes de realizar operaciones que puedan
+modificar información persistida.
+
+\subsubsection{Direcciones de acceso}
+
+La Tabla~\ref{tab:tecnico_direcciones_servicios}
+presenta las direcciones de referencia utilizadas
+para acceder a los componentes de Rhyzome.
+
+\begin{table}[H]
+	\centering
+	\caption{Direcciones de acceso a los servicios}
+	\label{tab:tecnico_direcciones_servicios}
+	\small
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Servicio} &
+		\textbf{Dirección} \\
+		\hline
+		Backend local &
+		\url{http://localhost:5000} \\
+		\hline
+		Frontend local &
+		\url{http://localhost:5173} \\
+		\hline
+		Backend desplegado &
+		\url{https://rhyzome-back.onrender.com} \\
+		\hline
+		Frontend desplegado &
+		\url{https://rhyzome-front-lilac.vercel.app} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las direcciones de los servicios pueden cambiar
+como consecuencia de modificaciones en los
+proyectos, dominios o plataformas de despliegue.
+
+En estos casos, se deben actualizar las
+configuraciones de comunicación y autenticación
+que dependan de dichas direcciones.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Configuración del backend}
+\label{subsec:tecnico_configuracion_backend}
+
+El backend de Rhyzome se encuentra implementado
+mediante Python y Flask.
+
+Su despliegue se realiza en Render mediante un
+servicio web asociado al repositorio
+\texttt{Rhyzome-Back}.
+
+La plataforma administra la instalación de
+dependencias y la ejecución de la aplicación
+a partir de la configuración establecida
+para el servicio.
+
+\subsubsection{Configuración de construcción y ejecución}
+
+La Tabla~\ref{tab:tecnico_configuracion_render}
+presenta los parámetros identificados en la
+configuración de construcción y despliegue
+del backend.
+
+\begin{table}[H]
+	\centering
+	\caption{Configuración del backend en Render}
+	\label{tab:tecnico_configuracion_render}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Parámetro} &
+		\textbf{Configuración} \\
+		\hline
+		Repositorio &
+		\texttt{s4bb4k/Rhyzome-Back} \\
+		\hline
+		Rama de despliegue &
+		\texttt{master} \\
+		\hline
+		Directorio raíz &
+		Raíz del repositorio \\
+		\hline
+		Build Command &
+		\texttt{pip install -r requirements.txt} \\
+		\hline
+		Start Command &
+		\texttt{gunicorn app:app} \\
+		\hline
+		Pre-Deploy Command &
+		Sin configuración \\
+		\hline
+		Build Filters &
+		Sin filtros específicos \\
+		\hline
+		Auto-Deploy &
+		On Commit \\
+		\hline
+	\end{tabular}
+\end{table}
+
+El comando de construcción instala las dependencias
+declaradas en el archivo \texttt{requirements.txt}
+del repositorio.
+
+\begin{verbatim}
+	pip install -r requirements.txt
+\end{verbatim}
+
+El comando de inicio utiliza Gunicorn como servidor
+WSGI para ejecutar la instancia de Flask definida
+en el archivo \texttt{app.py}.
+
+\begin{verbatim}
+	gunicorn app:app
+\end{verbatim}
+
+La configuración de despliegue automático permite
+iniciar un nuevo proceso de publicación cuando
+se incorporan cambios en la rama configurada.
+
+Por esta razón, las modificaciones realizadas
+sobre la rama \texttt{master} deben ser verificadas
+antes de su publicación.
+
+La Figura~\ref{fig:tecnico_configuracion_render}
+presenta la configuración del servicio en Render.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[
+	width=\linewidth,
+	height=0.82\textheight,
+	keepaspectratio
+	]{despliegue_configuracion/01_render_configuracion.png}
+	\caption{Configuración de construcción y despliegue en Render}
+	\label{fig:tecnico_configuracion_render}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Dependencias y artefactos del backend}
+
+El mantenimiento del backend requiere conservar
+la compatibilidad entre las dependencias de
+ejecución, los algoritmos de generación procedural
+y los artefactos de aprendizaje automático.
+
+La Tabla~\ref{tab:tecnico_elementos_backend}
+presenta los principales elementos que deben
+considerarse durante el despliegue.
+
+\begin{table}[H]
+	\centering
+	\caption{Elementos técnicos del despliegue del backend}
+	\label{tab:tecnico_elementos_backend}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Elemento} &
+		\textbf{Responsabilidad} \\
+		\hline
+		\texttt{app.py} &
+		Inicialización de la aplicación Flask y
+		registro de los servicios de la API. \\
+		\hline
+		\texttt{requirements.txt} &
+		Declaración de las dependencias necesarias
+		para la ejecución del backend. \\
+		\hline
+		Gunicorn &
+		Ejecución de la aplicación mediante
+		un servidor WSGI. \\
+		\hline
+		Artefactos de Machine Learning &
+		Disponibilidad de los modelos utilizados
+		durante la clasificación de complejidad. \\
+		\hline
+		Variables de entorno &
+		Configuración externa de los servicios
+		y parámetros de ejecución. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Antes de modificar las versiones de las bibliotecas
+de aprendizaje automático, se debe verificar su
+compatibilidad con los modelos previamente
+entrenados y almacenados.
+
+La actualización de dependencias debe acompañarse
+de pruebas de generación, evaluación y generación
+adaptativa.
+
+% ============================================================
+\subsection{Configuración del frontend}
+\label{subsec:tecnico_configuracion_frontend}
+
+El frontend de Rhyzome se encuentra implementado
+mediante React y Vite.
+
+Su publicación se realiza en Vercel mediante
+un proyecto asociado al repositorio
+\texttt{Rhyzome-Front}.
+
+La plataforma proporciona los mecanismos
+necesarios para construir y publicar los
+archivos generados por la aplicación.
+
+\subsubsection{Configuración de construcción}
+
+La construcción del frontend utiliza los
+scripts y dependencias definidos en el
+archivo \texttt{package.json}.
+
+Como procedimiento de referencia, la
+instalación de dependencias puede realizarse
+mediante el siguiente comando:
+
+\begin{verbatim}
+	npm install
+\end{verbatim}
+
+La construcción de la aplicación para
+producción se realiza mediante:
+
+\begin{verbatim}
+	npm run build
+\end{verbatim}
+
+En una configuración estándar de Vite,
+el resultado de la construcción se almacena
+en el directorio \texttt{dist}.
+
+La configuración efectiva del proyecto en
+Vercel debe conservar la correspondencia
+con los scripts y directorios definidos
+en el repositorio frontend.
+
+La Tabla~\ref{tab:tecnico_elementos_frontend}
+presenta los principales elementos asociados
+a la construcción y publicación de la aplicación.
+
+\begin{table}[H]
+	\centering
+	\caption{Elementos técnicos del despliegue del frontend}
+	\label{tab:tecnico_elementos_frontend}
+	\small
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Elemento} &
+		\textbf{Responsabilidad} \\
+		\hline
+		React &
+		Implementación de la interfaz de usuario. \\
+		\hline
+		Vite &
+		Herramienta de desarrollo y construcción
+		de la aplicación. \\
+		\hline
+		\texttt{package.json} &
+		Declaración de dependencias y scripts
+		de ejecución. \\
+		\hline
+		\texttt{vite.config.js} &
+		Configuración de la herramienta
+		de construcción. \\
+		\hline
+		\texttt{vercel.json} &
+		Configuración complementaria del
+		despliegue en Vercel. \\
+		\hline
+		Vercel &
+		Construcción y publicación de
+		la aplicación frontend. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:tecnico_configuracion_vercel}
+presenta la configuración del proyecto frontend
+en Vercel.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{despliegue_configuracion/03_vercel_configuracion.png}
+		\caption{Configuración de construcción del frontend en Vercel}
+		\label{fig:tecnico_configuracion_vercel}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsubsection{Configuración de rutas}
+
+El frontend utiliza un esquema de navegación
+basado en rutas administradas por la aplicación.
+
+Durante el despliegue se debe garantizar que
+las solicitudes directas a las rutas del
+frontend puedan ser procesadas correctamente.
+
+Esta consideración resulta especialmente
+relevante para las rutas privadas y para
+el mecanismo de recuperación de contraseña.
+
+Después de modificar la configuración de
+publicación, se recomienda verificar el
+acceso directo a las siguientes rutas:
+
+\begin{itemize}
+	\item \texttt{/register}.
+	\item \texttt{/forgot-password}.
+	\item \texttt{/reset-password}.
+	\item \texttt{/dashboard}.
+	\item \texttt{/maps}.
+\end{itemize}
+
+Las rutas privadas deben conservar el
+comportamiento de protección descrito en
+la Sección~\ref{sec:persistencia_autenticacion}.
+
+% ============================================================
+\subsection{Variables de entorno}
+\label{subsec:tecnico_variables_entorno}
+
+Las variables de entorno permiten separar
+los parámetros de configuración del código
+fuente de la aplicación.
+
+Su utilización facilita la administración
+de los ambientes de desarrollo y producción,
+evitando incorporar directamente determinadas
+direcciones, claves y parámetros de conexión
+en los archivos de implementación.
+
+\subsubsection{Variables de entorno del backend}
+
+Las variables de entorno del backend se
+administran mediante la sección
+\textit{Environment} del servicio en Render.
+
+Estas variables permiten proporcionar
+los parámetros externos requeridos por
+la aplicación durante su ejecución.
+
+La Figura~\ref{fig:tecnico_variables_render}
+presenta las variables configuradas para
+el servicio backend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{despliegue_configuracion/02_render_variables_entorno.png}
+		\caption{Variables de entorno del backend en Render}
+		\label{fig:tecnico_variables_render}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+Los valores de las variables que contienen
+credenciales o información sensible no se
+incluyen en el presente manual.
+
+Ante modificaciones en la configuración
+del backend, se debe verificar que las
+variables requeridas se encuentren disponibles
+en el ambiente correspondiente.
+
+\subsubsection{Variables de entorno del frontend}
+
+Las variables de entorno del frontend se
+administran mediante la sección
+\textit{Environment Variables} del proyecto
+en Vercel.
+
+Estas variables permiten configurar la
+comunicación de la aplicación con los
+servicios externos, incluyendo la API
+del backend y Supabase.
+
+La Figura~\ref{fig:tecnico_variables_vercel}
+presenta las variables configuradas para
+el proyecto frontend.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[
+		width=\linewidth,
+		height=0.86\vsize,
+		keepaspectratio
+		]{despliegue_configuracion/04_vercel_variables_entorno.png}
+		\caption{Variables de entorno del frontend en Vercel}
+		\label{fig:tecnico_variables_vercel}
+	\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+Las variables utilizadas por Vite mediante
+el prefijo \texttt{VITE\_} pueden quedar
+incorporadas en los archivos generados
+durante la construcción del frontend.
+
+Por esta razón, no deben utilizarse para
+almacenar claves administrativas, credenciales
+privadas o información que deba permanecer
+exclusivamente en el servidor.
+
+Las modificaciones de estas variables
+requieren una nueva construcción y
+publicación de la aplicación para
+incorporar los valores actualizados.
+
+\subsubsection{Consideraciones de seguridad}
+
+La Tabla~\ref{tab:tecnico_seguridad_variables}
+presenta las recomendaciones para administrar
+las variables de entorno de los servicios.
+
+\begin{table}[H]
+	\centering
+	\caption{Consideraciones de seguridad de las variables de entorno}
+	\label{tab:tecnico_seguridad_variables}
+	\small
+	\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+		\hline
+		\textbf{Elemento} &
+		\textbf{Consideración} \\
+		\hline
+		Archivos de entorno &
+		Evitar publicar archivos que contengan
+		credenciales reales en los repositorios. \\
+		\hline
+		Credenciales privadas &
+		Mantenerlas exclusivamente en ambientes
+		autorizados de ejecución del servidor. \\
+		\hline
+		Variables del frontend &
+		Utilizar únicamente configuraciones
+		aptas para su exposición al navegador. \\
+		\hline
+		Claves públicas de Supabase &
+		Mantener las políticas RLS como mecanismo
+		de protección de los registros. \\
+		\hline
+		Deploy Hook &
+		Mantener protegida la URL privada
+		utilizada para iniciar despliegues. \\
+		\hline
+		Actualización de credenciales &
+		Verificar la configuración de los
+		servicios después de realizar cambios. \\
+		\hline
+		Evidencias técnicas &
+		Ocultar valores sensibles antes de
+		incorporar capturas a la documentación. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+% ============================================================
+\subsection{Comunicación entre servicios}
+\label{subsec:tecnico_comunicacion_servicios}
+
+La arquitectura desplegada establece mecanismos
+de comunicación entre el frontend, el backend
+y los servicios proporcionados por Supabase.
+
+El frontend realiza solicitudes HTTP a la API
+del backend para ejecutar los procesos de
+generación y evaluación de mapas.
+
+De manera complementaria, utiliza el cliente
+de Supabase para gestionar la autenticación
+y las operaciones de persistencia.
+
+La Tabla~\ref{tab:tecnico_comunicacion_servicios}
+resume las principales relaciones de
+comunicación entre los componentes.
+
+\begin{table}[H]
+	\centering
+	\caption{Comunicación entre los servicios desplegados}
+	\label{tab:tecnico_comunicacion_servicios}
+	\small
+	\begin{tabular}{|p{3cm}|p{3cm}|p{3cm}|p{4.5cm}|}
+		\hline
+		\textbf{Origen} &
+		\textbf{Destino} &
+		\textbf{Mecanismo} &
+		\textbf{Propósito} \\
+		\hline
+		Frontend &
+		Backend &
+		API REST &
+		Generación y evaluación
+		de mapas. \\
+		\hline
+		Frontend &
+		Supabase Auth &
+		Cliente Supabase &
+		Autenticación y gestión
+		de sesiones. \\
+		\hline
+		Frontend &
+		Supabase &
+		Cliente Supabase &
+		Persistencia y recuperación
+		de mapas. \\
+		\hline
+		GitHub &
+		Render &
+		Integración Git &
+		Actualización del backend. \\
+		\hline
+		GitHub &
+		Vercel &
+		Integración Git &
+		Publicación del frontend. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Configuración de CORS}
+
+La separación del frontend y el backend
+en dominios independientes requiere
+considerar las políticas de comunicación
+entre orígenes.
+
+El backend incorpora una configuración
+de Cross-Origin Resource Sharing (CORS)
+para permitir las solicitudes procedentes
+de los orígenes autorizados.
+
+Durante el mantenimiento del sistema,
+se debe verificar la correspondencia
+entre los dominios del frontend y los
+orígenes permitidos por el backend.
+
+La configuración de CORS debe mantenerse
+coherente con los ambientes utilizados
+durante el desarrollo y la publicación
+de la aplicación.
+
+Este mecanismo controla las solicitudes
+entre orígenes realizadas por los
+navegadores, pero no sustituye los
+mecanismos de autenticación y autorización
+de los servicios.
+
+\subsubsection{Integración con Supabase}
+
+La configuración de Supabase debe conservar
+la correspondencia entre las direcciones
+de la aplicación, las URLs autorizadas
+de autenticación y las políticas de
+seguridad de la base de datos.
+
+Los detalles relacionados con estas
+configuraciones se encuentran descritos
+en la Sección~\ref{sec:persistencia_autenticacion}.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Actualización de los servicios}
+\label{subsec:tecnico_actualizacion_servicios}
+
+La actualización de los servicios desplegados
+se realiza a partir de las modificaciones
+incorporadas en los repositorios de
+código fuente.
+
+El proceso debe considerar la validación
+previa de los cambios y la verificación
+posterior del ambiente publicado.
+
+\subsubsection{Actualización del backend}
+
+Para publicar una nueva versión del
+backend se recomienda realizar las
+siguientes actividades:
+
+\begin{enumerate}
+	\item Implementar las modificaciones en
+	el ambiente de desarrollo.
+	
+	\item Ejecutar las pruebas unitarias y
+	de integración correspondientes.
+	
+	\item Verificar la compatibilidad de las
+	dependencias y los artefactos de
+	aprendizaje automático.
+	
+	\item Registrar los cambios mediante
+	Git y publicarlos en el repositorio.
+	
+	\item Incorporar los cambios validados
+	en la rama \texttt{master}.
+	
+	\item Supervisar el proceso de
+	construcción y despliegue en Render.
+	
+	\item Verificar la disponibilidad del
+	servicio y el funcionamiento de
+	los endpoints principales.
+\end{enumerate}
+
+El despliegue automático configurado en
+Render permite iniciar la actualización
+del servicio cuando se incorporan cambios
+en la rama de despliegue.
+
+La ejecución satisfactoria de las pruebas
+debe verificarse antes de incorporar
+los cambios en dicha rama.
+
+\subsubsection{Actualización del frontend}
+
+Para publicar una nueva versión del
+frontend se recomienda realizar las
+siguientes actividades:
+
+\begin{enumerate}
+	\item Implementar las modificaciones
+	en el ambiente local.
+	
+	\item Ejecutar las pruebas correspondientes.
+	
+	\item Verificar la construcción de
+	producción mediante \texttt{npm run build}.
+	
+	\item Registrar y publicar los cambios
+	en el repositorio frontend.
+	
+	\item Incorporar los cambios validados
+	en la rama de producción configurada
+	en Vercel.
+	
+	\item Supervisar el proceso de
+	construcción y publicación.
+	
+	\item Verificar el funcionamiento
+	de la aplicación desplegada.
+\end{enumerate}
+
+Durante la actualización del frontend
+se debe considerar la compatibilidad
+con los contratos de la API y con la
+configuración de autenticación y
+persistencia de Supabase.
+
+\subsubsection{Recuperación ante fallos de despliegue}
+
+En caso de identificar errores después
+de publicar una nueva versión, se
+recomienda revisar los registros de
+ejecución y determinar el componente
+responsable del incidente.
+
+Cuando resulte necesario, se podrá
+restablecer una versión estable mediante
+los mecanismos de recuperación disponibles
+en la plataforma o mediante la reversión
+controlada de los cambios en Git.
+
+La recuperación de una versión anterior
+de la aplicación no implica necesariamente
+la restauración de los datos almacenados
+en Supabase.
+
+Por esta razón, las modificaciones que
+afecten la estructura de la base de
+datos deben contar con una estrategia
+de respaldo y recuperación independiente.
+
+% ============================================================
+\subsection{Verificación del despliegue}
+\label{subsec:tecnico_verificacion_despliegue}
+
+Después de realizar una actualización,
+se debe verificar la disponibilidad
+de los servicios y el funcionamiento
+de las principales funcionalidades
+de Rhyzome.
+
+\subsubsection{Verificación del backend}
+
+La disponibilidad del backend puede
+comprobarse mediante el endpoint
+de estado de la API:
+
+\begin{verbatim}
+	GET /api/health
+\end{verbatim}
+
+Para verificar el servicio desplegado
+desde PowerShell se puede utilizar
+el siguiente comando:
+
+\begin{verbatim}
+	Invoke-RestMethod `
+	-Uri "https://rhyzome-back.onrender.com/api/health" `
+	-Method Get
+\end{verbatim}
+
+La obtención de una respuesta satisfactoria
+permite comprobar la disponibilidad
+del endpoint de estado.
+
+Esta verificación no sustituye las
+pruebas funcionales de generación,
+evaluación y clasificación de complejidad.
+
+Los procedimientos de validación de
+los endpoints principales se encuentran
+descritos en la sección de servicios
+de la API del presente manual.
+
+\subsubsection{Verificación del frontend}
+
+La verificación del frontend comprende
+el acceso a la aplicación desplegada,
+la revisión de la navegación y la
+validación de la comunicación con
+los servicios externos.
+
+La Tabla~\ref{tab:tecnico_checklist_despliegue}
+presenta las actividades recomendadas
+después de publicar una actualización.
+
+\begin{table}[H]
+	\centering
+	\caption{Lista de verificación posterior al despliegue}
+	\label{tab:tecnico_checklist_despliegue}
+	\small
+	\begin{tabular}{|p{1.5cm}|p{5.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} &
+		\textbf{Verificación} &
+		\textbf{Resultado esperado} \\
+		\hline
+		VD-01 &
+		Disponibilidad del backend &
+		Respuesta satisfactoria del
+		endpoint de estado. \\
+		\hline
+		VD-02 &
+		Disponibilidad del frontend &
+		Carga correcta de la aplicación. \\
+		\hline
+		VD-03 &
+		Autenticación &
+		Inicio de sesión con una
+		cuenta válida. \\
+		\hline
+		VD-04 &
+		Generación procedural &
+		Obtención y visualización
+		de un mapa. \\
+		\hline
+		VD-05 &
+		Generación adaptativa &
+		Obtención de un mapa y de
+		los resultados de clasificación. \\
+		\hline
+		VD-06 &
+		Persistencia &
+		Almacenamiento de un mapa
+		asociado al usuario. \\
+		\hline
+		VD-07 &
+		Consulta del historial &
+		Recuperación de los mapas
+		previamente almacenados. \\
+		\hline
+		VD-08 &
+		Protección de rutas &
+		Restricción de acceso a
+		usuarios no autenticados. \\
+		\hline
+		VD-09 &
+		Recuperación de contraseña &
+		Funcionamiento del flujo
+		de recuperación de cuenta. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Esta lista constituye una guía de
+verificación para futuras actualizaciones
+y no representa una nueva ejecución
+de pruebas durante la elaboración
+del presente manual.
+
+\subsubsection{Revisión de registros de ejecución}
+
+Las plataformas de despliegue proporcionan
+mecanismos para consultar los registros
+asociados a los procesos de construcción
+y ejecución de los servicios.
+
+La Tabla~\ref{tab:tecnico_revision_logs}
+presenta los principales elementos que
+deben revisarse ante la aparición
+de errores.
+
+\begin{table}[H]
+	\centering
+	\caption{Revisión de registros por plataforma}
+	\label{tab:tecnico_revision_logs}
+	\small
+	\begin{tabular}{|p{3cm}|p{5cm}|p{6cm}|}
+		\hline
+		\textbf{Plataforma} &
+		\textbf{Elemento de revisión} &
+		\textbf{Propósito} \\
+		\hline
+		Render &
+		Build Logs &
+		Identificar errores de instalación
+		de dependencias y construcción. \\
+		\hline
+		Render &
+		Runtime Logs &
+		Identificar errores durante la
+		ejecución del backend. \\
+		\hline
+		Vercel &
+		Deployment Logs &
+		Identificar errores de construcción
+		y publicación del frontend. \\
+		\hline
+		Supabase &
+		Registros de autenticación
+		y base de datos &
+		Identificar errores asociados
+		a sesiones y persistencia. \\
+		\hline
+		GitHub &
+		GitHub Actions &
+		Consultar los resultados de los
+		procesos de integración continua. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La revisión de estos registros permite
+orientar las actividades de diagnóstico
+y determinar si un incidente se encuentra
+relacionado con la configuración, las
+dependencias o la implementación de
+alguno de los componentes.
+
+\FloatBarrier
+
+% ============================================================
+\subsection{Evidencias de configuración}
+\label{subsec:tecnico_evidencias_despliegue}
+
+Las evidencias utilizadas en esta sección
+corresponden a capturas de las configuraciones
+de construcción, despliegue y variables
+de entorno de los servicios publicados.
+
+\begin{table}[H]
+	\centering
+	\caption{Evidencias técnicas de despliegue y configuración}
+	\label{tab:tecnico_evidencias_despliegue}
+	\small
+	\begin{tabular}{|p{7.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{Archivo de evidencia} &
+		\textbf{Contenido} \\
+		\hline
+		\texttt{01\_render\_configuracion.png} &
+		Configuración de construcción
+		y despliegue del backend. \\
+		\hline
+		\texttt{02\_render\_variables\_entorno.png} &
+		Variables de entorno del servicio
+		backend. \\
+		\hline
+		\texttt{03\_vercel\_configuracion.png} &
+		Configuración de construcción
+		del frontend. \\
+		\hline
+		\texttt{04\_vercel\_variables\_entorno.png} &
+		Variables de entorno del proyecto
+		frontend. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Las capturas se conservan en el directorio
+\texttt{imagenes/despliegue\_configuracion/}
+del repositorio de documentación técnica.
+
+Estas evidencias constituyen una referencia
+de la configuración documentada y deben
+actualizarse cuando se realicen modificaciones
+relevantes en los servicios desplegados.
+
+\FloatBarrier

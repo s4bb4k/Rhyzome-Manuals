@@ -1,0 +1,38 @@
+﻿=== RAMAS ===
+  HU-111-revisar-y-consolidar-los-algoritmos-de-generacion-procedural
+  HU-117-consolidar-la-version-experimental-del-componente-de-ia
+  actualizar_rama
+  develop
+  feature/actualiza_requirements
+  feature/base
+  feature/cambio_nombre_experimento_rhyzome_10000_ARTEFACTOS_BACKEND
+  feature/integracion_continua
+  feature/integration_test
+  feature/test_report
+  feature/times
+* master
+  remotes/origin/HEAD -> origin/feature/base
+  remotes/origin/HU-111-revisar-y-consolidar-los-algoritmos-de-generacion-procedural
+  remotes/origin/HU-117-consolidar-la-version-experimental-del-componente-de-ia
+  remotes/origin/actualizar_rama
+  remotes/origin/develop
+  remotes/origin/feature/actualiza_requirements
+  remotes/origin/feature/add_variables
+  remotes/origin/feature/base
+  remotes/origin/feature/cambio_nombre_experimento_rhyzome_10000_ARTEFACTOS_BACKEND
+  remotes/origin/feature/integracion_continua
+  remotes/origin/feature/integration_test
+  remotes/origin/feature/test_report
+  remotes/origin/feature/times
+  remotes/origin/master
+  remotes/origin/release
+
+=== ETIQUETAS ===
+v1.0.0
+
+=== ULTIMOS COMMITS ===
+b1020f5 Merge pull request #29 from s4bb4k/release
+68e6f3b Merge pull request #28 from s4bb4k/develop
+00dbad8 Merge pull request #27 from s4bb4k/feature/cambio_nombre_experimento_rhyzome_10000_ARTEFACTOS_BACKEND
+ed68234 se cambia el nombre del manifest
+3cafba8 Merge pull request #26 from s4bb4k/release

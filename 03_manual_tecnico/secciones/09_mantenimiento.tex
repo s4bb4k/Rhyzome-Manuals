@@ -1,0 +1,985 @@
+\section{Mantenimiento del sistema}
+\label{sec:mantenimiento_sistema}
+
+El mantenimiento de Rhyzome comprende las actividades necesarias
+para conservar su funcionamiento, corregir errores, actualizar
+sus componentes y facilitar su evolución después de la entrega
+del proyecto.
+
+La arquitectura del sistema, basada en componentes independientes
+para el backend, frontend, persistencia y aprendizaje automático,
+permite realizar actividades de mantenimiento específicas sin
+requerir necesariamente la modificación de toda la solución.
+
+Esta sección establece las recomendaciones y procedimientos
+generales para el mantenimiento técnico de la versión V2
+de Rhyzome.
+
+\FloatBarrier
+
+% ============================================================
+% 9.1 ESTRATEGIA DE MANTENIMIENTO
+% ============================================================
+
+\subsection{Estrategia de mantenimiento}
+\label{subsec:estrategia_mantenimiento}
+
+Las actividades de mantenimiento del sistema se clasifican
+según su propósito y el tipo de intervención requerida.
+
+La Tabla~\ref{tab:tipos_mantenimiento} presenta los tipos
+de mantenimiento considerados para Rhyzome.
+
+\begin{table}[H]
+	\centering
+	\caption{Tipos de mantenimiento del sistema}
+	\label{tab:tipos_mantenimiento}
+	\small
+	\begin{tabular}{|p{3.0cm}|p{5.2cm}|p{5.2cm}|}
+		\hline
+		\textbf{Tipo} &
+		\textbf{Propósito} &
+		\textbf{Aplicación en Rhyzome} \\ \hline
+		
+		Preventivo &
+		Reducir la probabilidad de fallos mediante
+		revisiones periódicas. &
+		Revisión de dependencias, pruebas, registros
+		y disponibilidad de servicios. \\ \hline
+		
+		Correctivo &
+		Identificar y solucionar errores presentes
+		en el sistema. &
+		Corrección de errores de generación,
+		autenticación, persistencia o visualización.
+		\\ \hline
+		
+		Adaptativo &
+		Ajustar el sistema ante cambios en su entorno
+		tecnológico. &
+		Actualización de versiones de Python, Node.js,
+		bibliotecas y servicios externos. \\ \hline
+		
+		Evolutivo &
+		Incorporar mejoras y nuevas funcionalidades. &
+		Nuevos algoritmos, terrenos, métricas,
+		modelos de aprendizaje automático y mejoras
+		de interfaz. \\ \hline
+	\end{tabular}
+\end{table}
+
+Las actividades de mantenimiento deben realizarse de manera
+controlada, utilizando los repositorios de código fuente,
+las pruebas automatizadas y los mecanismos de integración
+continua descritos en las secciones anteriores.
+
+\FloatBarrier
+
+% ============================================================
+% 9.2 MANTENIMIENTO DE COMPONENTES
+% ============================================================
+
+\subsection{Mantenimiento de componentes}
+\label{subsec:mantenimiento_componentes}
+
+El mantenimiento de Rhyzome debe considerar las
+responsabilidades particulares de cada componente y
+las dependencias existentes entre ellos.
+
+\subsubsection{Mantenimiento del backend}
+
+Las actividades de mantenimiento del backend se orientan
+a conservar la disponibilidad de los servicios API,
+la estabilidad de los algoritmos de generación procedural
+y la correcta ejecución del componente de aprendizaje
+automático.
+
+La Tabla~\ref{tab:mantenimiento_backend} presenta las
+principales actividades recomendadas.
+
+\begin{table}[H]
+	\centering
+	\caption{Actividades de mantenimiento del backend}
+	\label{tab:mantenimiento_backend}
+	\small
+	\begin{tabular}{|p{4.2cm}|p{9.2cm}|}
+		\hline
+		\textbf{Actividad} &
+		\textbf{Descripción} \\ \hline
+		
+		Revisión de dependencias &
+		Verificar la compatibilidad de las bibliotecas
+		definidas en los archivos de requerimientos.
+		\\ \hline
+		
+		Verificación de servicios API &
+		Comprobar la disponibilidad del servicio y
+		el cumplimiento de los contratos de comunicación.
+		\\ \hline
+		
+		Revisión de algoritmos &
+		Verificar el comportamiento de los generadores
+		ante modificaciones de parámetros, perfiles
+		o reglas de generación. \\ \hline
+		
+		Ejecución de pruebas &
+		Ejecutar las pruebas automatizadas mediante
+		Pytest antes de integrar modificaciones.
+		\\ \hline
+		
+		Revisión de registros &
+		Consultar los registros de ejecución del backend
+		para identificar errores y problemas de rendimiento.
+		\\ \hline
+		
+		Verificación del despliegue &
+		Comprobar el estado del servicio desplegado
+		en Render después de cada actualización.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+Como verificación inicial de disponibilidad se puede
+consultar el endpoint:
+
+\begin{verbatim}
+	GET /api/health
+\end{verbatim}
+
+La disponibilidad de este endpoint permite comprobar que
+el servicio responde, aunque no garantiza por sí sola
+el funcionamiento de todas las funcionalidades.
+
+\FloatBarrier
+
+\subsubsection{Mantenimiento del frontend}
+
+El mantenimiento del frontend comprende la revisión de
+los componentes visuales, los mecanismos de autenticación,
+la comunicación con los servicios API y la representación
+de los mapas generados.
+
+\begin{table}[H]
+	\centering
+	\caption{Actividades de mantenimiento del frontend}
+	\label{tab:mantenimiento_frontend}
+	\small
+	\begin{tabular}{|p{4.2cm}|p{9.2cm}|}
+		\hline
+		\textbf{Actividad} &
+		\textbf{Descripción} \\ \hline
+		
+		Revisión de dependencias &
+		Verificar la compatibilidad de las dependencias
+		definidas en \texttt{package.json}. \\ \hline
+		
+		Verificación de autenticación &
+		Comprobar el inicio de sesión, registro,
+		recuperación de contraseña y protección
+		de rutas. \\ \hline
+		
+		Revisión de servicios &
+		Verificar la comunicación con el backend
+		y los servicios de persistencia. \\ \hline
+		
+		Validación del renderizado &
+		Comprobar la representación visual de los
+		terrenos, capas, elementos y leyendas.
+		\\ \hline
+		
+		Ejecución de pruebas &
+		Ejecutar las pruebas automatizadas mediante
+		Vitest. \\ \hline
+		
+		Verificación de compilación &
+		Ejecutar \texttt{npm run build} antes de
+		incorporar modificaciones a una liberación.
+		\\ \hline
+		
+		Verificación del despliegue &
+		Comprobar el funcionamiento de la aplicación
+		publicada en Vercel. \\ \hline
+	\end{tabular}
+\end{table}
+
+Las modificaciones visuales deben complementarse con
+validaciones manuales, debido a que las pruebas
+automatizadas no garantizan por sí solas la correcta
+representación gráfica de todos los mapas.
+
+\FloatBarrier
+
+\subsubsection{Mantenimiento del componente de aprendizaje automático}
+
+El componente de aprendizaje automático requiere conservar
+la coherencia entre los datos utilizados durante el
+entrenamiento, las características extraídas de los mapas,
+el modelo entrenado y el servicio responsable de su
+integración.
+
+La modificación de cualquiera de estos elementos puede
+afectar el comportamiento de la clasificación de complejidad
+y de la generación adaptativa.
+
+\begin{table}[H]
+	\centering
+	\caption{Actividades de mantenimiento del componente de IA}
+	\label{tab:mantenimiento_ia}
+	\small
+	\begin{tabular}{|p{4.2cm}|p{9.2cm}|}
+		\hline
+		\textbf{Actividad} &
+		\textbf{Descripción} \\ \hline
+		
+		Conservación del modelo &
+		Mantener una copia del artefacto entrenado
+		utilizado por la versión operativa. \\ \hline
+		
+		Compatibilidad de bibliotecas &
+		Verificar la compatibilidad entre las versiones
+		de las bibliotecas utilizadas durante el
+		entrenamiento y la ejecución. \\ \hline
+		
+		Validación de características &
+		Conservar la correspondencia entre las
+		características esperadas por el modelo y
+		las obtenidas durante la generación. \\ \hline
+		
+		Validación de predicciones &
+		Verificar que el modelo produzca las categorías
+		de complejidad esperadas. \\ \hline
+		
+		Generación adaptativa &
+		Comprobar la integración entre el generador,
+		la extracción de características, el modelo
+		y la selección de candidatos. \\ \hline
+		
+		Reentrenamiento &
+		Evaluar la necesidad de generar nuevos datos
+		y entrenar nuevamente el modelo cuando se
+		introduzcan cambios relevantes. \\ \hline
+	\end{tabular}
+\end{table}
+
+El reentrenamiento del modelo no constituye una actividad
+obligatoria de mantenimiento periódico. Debe realizarse
+cuando existan modificaciones en los algoritmos,
+las características de entrada, los perfiles de
+complejidad o los objetivos de clasificación que
+justifiquen una nueva evaluación experimental.
+
+Antes de sustituir el modelo utilizado por el sistema,
+se recomienda:
+
+\begin{enumerate}
+	\item Conservar el artefacto del modelo anterior.
+	\item Identificar el conjunto de datos y la
+	configuración utilizados para el entrenamiento.
+	\item Ejecutar el procedimiento experimental
+	correspondiente.
+	\item Comparar los resultados del nuevo modelo
+	con los resultados de referencia.
+	\item Verificar la compatibilidad de las
+	características de entrada.
+	\item Ejecutar las pruebas de integración del
+	componente de aprendizaje automático.
+	\item Validar el comportamiento de la generación
+	adaptativa.
+	\item Registrar los cambios y artefactos asociados
+	a la nueva versión.
+\end{enumerate}
+
+La sustitución del modelo debe realizarse únicamente
+después de verificar su integración con el sistema.
+
+\FloatBarrier
+
+\subsubsection{Mantenimiento de la persistencia y autenticación}
+
+La persistencia y autenticación de Rhyzome se encuentran
+asociadas a los servicios proporcionados por Supabase.
+
+Su mantenimiento debe considerar tanto la disponibilidad
+del servicio como la protección de los datos almacenados
+y la correcta aplicación de las políticas de acceso.
+
+\begin{table}[H]
+	\centering
+	\caption{Actividades de mantenimiento de Supabase}
+	\label{tab:mantenimiento_supabase}
+	\small
+	\begin{tabular}{|p{4.2cm}|p{9.2cm}|}
+		\hline
+		\textbf{Actividad} &
+		\textbf{Descripción} \\ \hline
+		
+		Disponibilidad del proyecto &
+		Verificar que el proyecto de Supabase se
+		encuentre activo y accesible. \\ \hline
+		
+		Revisión de autenticación &
+		Comprobar el funcionamiento de los mecanismos
+		de registro, inicio de sesión y recuperación
+		de contraseña. \\ \hline
+		
+		Configuración de URLs &
+		Verificar las direcciones autorizadas para
+		los procesos de autenticación y redirección.
+		\\ \hline
+		
+		Integridad de los datos &
+		Revisar las restricciones y relaciones
+		definidas sobre la tabla de mapas.
+		\\ \hline
+		
+		Políticas de seguridad &
+		Verificar que las políticas RLS mantengan
+		el aislamiento de los mapas pertenecientes
+		a cada usuario. \\ \hline
+		
+		Respaldo de información &
+		Evaluar y ejecutar procedimientos de respaldo
+		según las capacidades disponibles del servicio.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+Las modificaciones sobre la estructura de la base de
+datos deben realizarse de manera controlada, conservando
+la compatibilidad con el servicio de almacenamiento
+implementado en el frontend.
+
+No se recomienda deshabilitar las políticas RLS como
+mecanismo de solución de errores de acceso, debido a
+que estas constituyen una medida de protección de
+los datos pertenecientes a los usuarios.
+
+\FloatBarrier
+
+% ============================================================
+% 9.3 DIAGNÓSTICO Y SOLUCIÓN DE PROBLEMAS
+% ============================================================
+
+\subsection{Diagnóstico y solución de problemas}
+\label{subsec:diagnostico_problemas}
+
+El diagnóstico de problemas debe comenzar mediante
+la identificación del componente afectado, evitando
+realizar modificaciones simultáneas sobre diferentes
+elementos del sistema.
+
+La Tabla~\ref{tab:diagnostico_problemas} presenta
+situaciones potenciales que pueden producirse durante
+la operación o mantenimiento de Rhyzome.
+
+Estas situaciones corresponden a escenarios de
+diagnóstico recomendados y no necesariamente a
+incidentes observados durante el desarrollo.
+
+\begin{table}[H]
+	\centering
+	\caption{Diagnóstico de problemas del sistema}
+	\label{tab:diagnostico_problemas}
+	\small
+	\begin{tabular}{|p{3.2cm}|p{4.7cm}|p{4.7cm}|}
+		\hline
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Acción recomendada} \\ \hline
+		
+		Backend no disponible &
+		Servicio detenido, suspendido o error
+		de despliegue. &
+		Consultar el estado del servicio en Render,
+		sus registros y el endpoint de salud.
+		\\ \hline
+		
+		Primera solicitud lenta &
+		Inicialización del servicio o carga
+		inicial de componentes. &
+		Esperar la inicialización y comparar
+		el comportamiento de solicitudes posteriores.
+		\\ \hline
+		
+		Error de comunicación API &
+		URL incorrecta, configuración CORS
+		o backend no disponible. &
+		Revisar las variables de entorno,
+		los registros y la configuración CORS.
+		\\ \hline
+		
+		Error de generación &
+		Parámetros inválidos o fallo durante
+		la ejecución del algoritmo. &
+		Revisar la solicitud, los parámetros
+		enviados y los registros del backend.
+		\\ \hline
+		
+		Error de clasificación &
+		Artefacto no disponible o incompatibilidad
+		de características o dependencias. &
+		Verificar el modelo, las bibliotecas
+		y las pruebas de integración.
+		\\ \hline
+		
+		Error de renderizado &
+		Incompatibilidad entre la respuesta
+		del backend y los componentes visuales. &
+		Revisar el contrato de respuesta,
+		las capas y los recursos gráficos.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{Diagnóstico de problemas de autenticación,
+		persistencia e integración continua}
+	\label{tab:diagnostico_problemas_servicios}
+	\small
+	\begin{tabular}{|p{3.2cm}|p{4.7cm}|p{4.7cm}|}
+		\hline
+		\textbf{Problema} &
+		\textbf{Posible causa} &
+		\textbf{Acción recomendada} \\ \hline
+		
+		Error de inicio de sesión &
+		Credenciales incorrectas o problema
+		de configuración del servicio. &
+		Verificar la autenticación y los
+		registros disponibles en Supabase.
+		\\ \hline
+		
+		Error de recuperación de contraseña &
+		URL de redirección no autorizada
+		o enlace inválido. &
+		Revisar las URLs configuradas y
+		solicitar un nuevo enlace cuando corresponda.
+		\\ \hline
+		
+		Error al guardar un mapa &
+		Sesión inválida, restricciones de datos
+		o incumplimiento de políticas RLS. &
+		Verificar la sesión, la estructura
+		del registro y las políticas de acceso.
+		\\ \hline
+		
+		Error de compilación &
+		Dependencias incompatibles o errores
+		en el código fuente. &
+		Revisar los registros de compilación
+		y ejecutar el proceso localmente.
+		\\ \hline
+		
+		Fallo de integración continua &
+		Pruebas fallidas, dependencias o
+		configuración incorrecta. &
+		Consultar la etapa fallida y los
+		reportes disponibles en GitHub Actions.
+		\\ \hline
+		
+		Pipeline no ejecutado &
+		Evento o rama no contemplada
+		por el workflow. &
+		Revisar los eventos de activación
+		y la configuración de ramas.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Procedimiento general de diagnóstico}
+
+Ante la identificación de un problema se recomienda
+seguir el siguiente procedimiento:
+
+\begin{enumerate}
+	\item Identificar la funcionalidad afectada.
+	\item Registrar el ambiente, la versión y las
+	condiciones bajo las cuales ocurre el problema.
+	\item Intentar reproducir el comportamiento.
+	\item Consultar los registros del componente
+	involucrado.
+	\item Verificar las configuraciones y dependencias
+	relacionadas.
+	\item Identificar la causa probable del problema.
+	\item Implementar la corrección en una rama
+	independiente cuando se requieran cambios de código.
+	\item Ejecutar las pruebas correspondientes.
+	\item Integrar y desplegar la corrección mediante
+	los mecanismos establecidos.
+	\item Verificar que el problema haya sido solucionado.
+\end{enumerate}
+
+Cuando el problema se encuentre relacionado con la
+generación procedural, se recomienda conservar los
+parámetros de entrada, la semilla, el tipo de terreno,
+la complejidad solicitada y la respuesta obtenida.
+
+Esta información facilita la reproducción del
+comportamiento bajo condiciones equivalentes de
+versión, configuración y dependencias.
+
+\FloatBarrier
+
+% ============================================================
+% 9.4 ACTUALIZACIÓN DEL SISTEMA
+% ============================================================
+
+\subsection{Actualización del sistema}
+\label{subsec:actualizacion_sistema}
+
+Las actualizaciones de Rhyzome deben realizarse mediante
+un procedimiento controlado que permita conservar la
+trazabilidad de los cambios y reducir el riesgo de
+introducir regresiones.
+
+El procedimiento de actualización utiliza la estrategia
+de ramas y los mecanismos de integración continua
+descritos en la Sección~\ref{sec:pruebas_control_versiones}.
+
+\subsubsection{Procedimiento de actualización}
+
+La Tabla~\ref{tab:procedimiento_actualizacion} presenta
+las etapas recomendadas para incorporar modificaciones
+al sistema.
+
+\begin{table}[H]
+	\centering
+	\caption{Procedimiento de actualización del sistema}
+	\label{tab:procedimiento_actualizacion}
+	\small
+	\begin{tabular}{|p{0.8cm}|p{4.0cm}|p{8.6cm}|}
+		\hline
+		\textbf{N.} &
+		\textbf{Etapa} &
+		\textbf{Descripción} \\ \hline
+		
+		1 &
+		Identificación del cambio &
+		Definir la corrección, mejora o actualización
+		que se desea incorporar. \\ \hline
+		
+		2 &
+		Preparación &
+		Identificar los componentes afectados y
+		conservar una referencia de la versión estable.
+		\\ \hline
+		
+		3 &
+		Implementación &
+		Realizar las modificaciones en una rama
+		independiente del repositorio correspondiente.
+		\\ \hline
+		
+		4 &
+		Validación local &
+		Ejecutar las pruebas automatizadas y las
+		verificaciones funcionales necesarias.
+		\\ \hline
+		
+		5 &
+		Integración &
+		Incorporar los cambios mediante Pull Requests
+		y verificar los mecanismos de integración
+		continua. \\ \hline
+		
+		6 &
+		Liberación &
+		Consolidar los cambios validados en las ramas
+		correspondientes a la liberación.
+		\\ \hline
+		
+		7 &
+		Despliegue &
+		Verificar la publicación de los componentes
+		actualizados en sus respectivos servicios.
+		\\ \hline
+		
+		8 &
+		Verificación posterior &
+		Comprobar la disponibilidad y el funcionamiento
+		de las funcionalidades principales.
+		\\ \hline
+		
+		9 &
+		Documentación &
+		Actualizar los registros de cambios, manuales
+		y configuraciones cuando corresponda.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+Cuando una actualización afecte simultáneamente al
+backend y frontend, se debe verificar la compatibilidad
+entre los contratos de comunicación de ambos componentes.
+
+Las modificaciones incompatibles deben planificarse
+considerando el orden de despliegue y los posibles
+periodos de coexistencia entre versiones.
+
+\FloatBarrier
+
+\subsubsection{Verificación posterior a una actualización}
+
+Después de publicar una actualización se recomienda
+ejecutar las verificaciones presentadas en la
+Tabla~\ref{tab:verificacion_actualizacion}.
+
+\begin{table}[H]
+	\centering
+	\caption{Verificaciones posteriores a una actualización}
+	\label{tab:verificacion_actualizacion}
+	\small
+	\begin{tabular}{|p{1.5cm}|p{7.0cm}|p{4.9cm}|}
+		\hline
+		\textbf{ID} &
+		\textbf{Verificación} &
+		\textbf{Resultado esperado} \\ \hline
+		
+		VA-01 &
+		Disponibilidad del backend. &
+		Servicio accesible. \\ \hline
+		
+		VA-02 &
+		Disponibilidad del frontend. &
+		Aplicación accesible. \\ \hline
+		
+		VA-03 &
+		Inicio de sesión. &
+		Autenticación satisfactoria. \\ \hline
+		
+		VA-04 &
+		Generación procedural de mapas. &
+		Mapa generado correctamente. \\ \hline
+		
+		VA-05 &
+		Generación adaptativa. &
+		Respuesta válida del servicio. \\ \hline
+		
+		VA-06 &
+		Visualización de mapas y métricas. &
+		Información representada correctamente.
+		\\ \hline
+		
+		VA-07 &
+		Almacenamiento de mapas. &
+		Registro asociado al usuario.
+		\\ \hline
+		
+		VA-08 &
+		Consulta de mapas almacenados. &
+		Registros propios disponibles.
+		\\ \hline
+		
+		VA-09 &
+		Revisión de registros de ejecución. &
+		Ausencia de errores críticos durante
+		las verificaciones. \\ \hline
+	\end{tabular}
+\end{table}
+
+Estas verificaciones constituyen una lista de control
+recomendada para futuras actualizaciones y no representan
+una nueva ejecución de pruebas realizada durante la
+elaboración de este manual.
+
+\FloatBarrier
+
+% ============================================================
+% 9.5 RESPALDO Y RECUPERACIÓN
+% ============================================================
+
+\subsection{Respaldo y recuperación}
+\label{subsec:respaldo_recuperacion}
+
+La continuidad del sistema requiere conservar los
+elementos necesarios para reconstruir su configuración,
+recuperar versiones anteriores y proteger la información
+asociada a su funcionamiento.
+
+\subsubsection{Elementos sujetos a respaldo}
+
+La Tabla~\ref{tab:elementos_respaldo} presenta los
+principales elementos que deben considerarse dentro
+de una estrategia de respaldo.
+
+\begin{table}[H]
+	\centering
+	\caption{Elementos recomendados para respaldo}
+	\label{tab:elementos_respaldo}
+	\small
+	\begin{tabular}{|p{4.0cm}|p{4.7cm}|p{4.7cm}|}
+		\hline
+		\textbf{Elemento} &
+		\textbf{Ubicación o mecanismo} &
+		\textbf{Propósito} \\ \hline
+		
+		Código fuente &
+		Repositorios Git del backend y frontend. &
+		Recuperar versiones del sistema.
+		\\ \hline
+		
+		Dependencias &
+		Archivos de requerimientos y archivos
+		de configuración de npm. &
+		Reconstruir los ambientes de ejecución.
+		\\ \hline
+		
+		Modelos entrenados &
+		Artefactos del componente de aprendizaje
+		automático. &
+		Recuperar la capacidad de clasificación
+		y generación adaptativa. \\ \hline
+		
+		Datos experimentales &
+		Conjuntos de datos, configuraciones y
+		resultados de experimentación. &
+		Facilitar la reproducibilidad de los
+		experimentos. \\ \hline
+		
+		Base de datos &
+		Mecanismos de respaldo o exportación
+		autorizados de Supabase. &
+		Proteger la información persistida.
+		\\ \hline
+		
+		Configuración de servicios &
+		Configuraciones de Render, Vercel y
+		Supabase. &
+		Reconstruir los ambientes desplegados.
+		\\ \hline
+		
+		Variables sensibles &
+		Almacenamiento seguro y autorizado
+		de credenciales. &
+		Recuperar la configuración sin exponer
+		información confidencial. \\ \hline
+		
+		Documentación &
+		Repositorios del informe y manuales. &
+		Conservar el conocimiento técnico
+		asociado al sistema. \\ \hline
+	\end{tabular}
+\end{table}
+
+El almacenamiento del código fuente en GitHub facilita
+la recuperación de versiones, pero no sustituye el
+respaldo de los datos persistidos, las credenciales,
+los artefactos externos ni las configuraciones de
+los servicios en la nube.
+
+Las credenciales y variables sensibles no deben
+almacenarse en repositorios de código fuente ni
+incorporarse a las evidencias documentales.
+
+\FloatBarrier
+
+\subsubsection{Recuperación de una versión anterior}
+
+Cuando una actualización produzca errores que afecten
+el funcionamiento del sistema, se recomienda evaluar
+la recuperación de una versión previamente validada.
+
+El procedimiento general comprende:
+
+\begin{enumerate}
+	\item Identificar la versión o commit estable
+	anterior a la actualización.
+	\item Determinar los componentes afectados.
+	\item Verificar la compatibilidad de la versión
+	anterior con los datos y configuraciones actuales.
+	\item Evaluar los mecanismos de recuperación
+	disponibles en Render y Vercel.
+	\item Restaurar o desplegar nuevamente la versión
+	estable del componente afectado.
+	\item Recuperar los artefactos y configuraciones
+	compatibles cuando sea necesario.
+	\item Ejecutar las verificaciones posteriores
+	al despliegue.
+	\item Registrar el incidente y las acciones
+	realizadas.
+\end{enumerate}
+
+Cuando el cambio afecte a la estructura de la base
+de datos, la recuperación debe evaluarse de manera
+independiente, debido a que restaurar una versión
+del código no revierte automáticamente las
+modificaciones realizadas sobre los datos.
+
+La disponibilidad de mecanismos de respaldo,
+restauración y recuperación depende de las
+características y condiciones de los servicios
+contratados.
+
+Este manual no establece objetivos garantizados
+de tiempo de recuperación o pérdida máxima de datos,
+debido a que no se ha definido ni validado un plan
+formal de recuperación ante desastres.
+
+\FloatBarrier
+
+% ============================================================
+% 9.6 RECOMENDACIONES TÉCNICAS
+% ============================================================
+
+\subsection{Recomendaciones técnicas de mantenimiento}
+\label{subsec:recomendaciones_mantenimiento}
+
+Con el propósito de facilitar la continuidad y
+evolución del sistema, se establecen recomendaciones
+relacionadas con la revisión de dependencias,
+la disponibilidad de servicios, la seguridad,
+las pruebas y la conservación de documentación.
+
+\subsubsection{Frecuencia recomendada de mantenimiento}
+
+La Tabla~\ref{tab:frecuencia_mantenimiento} presenta
+una propuesta de periodicidad para las principales
+actividades de mantenimiento.
+
+\begin{table}[H]
+	\centering
+	\caption{Periodicidad recomendada de mantenimiento}
+	\label{tab:frecuencia_mantenimiento}
+	\small
+	\begin{tabular}{|p{5.2cm}|p{3.0cm}|p{5.2cm}|}
+		\hline
+		\textbf{Actividad} &
+		\textbf{Frecuencia sugerida} &
+		\textbf{Propósito} \\ \hline
+		
+		Verificación de disponibilidad &
+		Semanal, durante periodos de uso &
+		Identificar problemas de acceso a
+		los servicios. \\ \hline
+		
+		Revisión de registros &
+		Ante incidentes o despliegues &
+		Identificar errores de ejecución.
+		\\ \hline
+		
+		Revisión de dependencias &
+		Mensual &
+		Identificar actualizaciones,
+		incompatibilidades y riesgos.
+		\\ \hline
+		
+		Ejecución de pruebas automatizadas &
+		Ante cada cambio &
+		Detectar posibles regresiones.
+		\\ \hline
+		
+		Verificación de políticas de acceso &
+		Ante cambios de autenticación
+		o persistencia &
+		Conservar el aislamiento y
+		protección de los datos.
+		\\ \hline
+		
+		Respaldo de datos &
+		Según frecuencia de uso y
+		criticidad de la información &
+		Reducir el riesgo de pérdida
+		de información. \\ \hline
+		
+		Validación del modelo de IA &
+		Ante cambios relevantes &
+		Conservar la compatibilidad
+		y el comportamiento esperado.
+		\\ \hline
+		
+		Actualización de documentación &
+		Ante cada liberación relevante &
+		Mantener la coherencia entre
+		el sistema y sus manuales.
+		\\ \hline
+	\end{tabular}
+\end{table}
+
+La periodicidad presentada corresponde a una propuesta
+de mantenimiento y puede ajustarse según el nivel de
+utilización del sistema, los recursos disponibles y
+las necesidades de evolución del proyecto.
+
+\FloatBarrier
+
+\subsubsection{Consideraciones para la continuidad del sistema}
+
+Durante las actividades de mantenimiento se recomienda
+considerar los siguientes aspectos:
+
+\begin{itemize}
+	\item Conservar la separación de responsabilidades
+	entre el backend, frontend y los servicios externos.
+	
+	\item Mantener actualizada la configuración de
+	dependencias y verificar su compatibilidad antes
+	de incorporar nuevas versiones.
+	
+	\item Utilizar las pruebas automatizadas como
+	mecanismo de apoyo para la validación de cambios.
+	
+	\item Mantener la compatibilidad de los contratos
+	de comunicación entre los componentes del sistema.
+	
+	\item Conservar la trazabilidad de los modelos,
+	conjuntos de datos y configuraciones experimentales.
+	
+	\item Proteger las credenciales y mantener las
+	políticas de acceso a la información.
+	
+	\item Revisar las condiciones, cuotas y
+	características de los servicios utilizados
+	para el despliegue y persistencia.
+	
+	\item Atender las consideraciones de mantenimiento
+	identificadas en la
+	Sección~\ref{subsec:mantenimiento_pruebas}.
+	
+	\item Actualizar los manuales cuando se introduzcan
+	modificaciones que afecten la instalación,
+	operación o mantenimiento del sistema.
+\end{itemize}
+
+Rhyzome corresponde a un prototipo desarrollado en
+un contexto académico. Por esta razón, las actividades
+de mantenimiento deben ajustarse a su alcance, recursos
+disponibles y necesidades de evolución, sin asumir
+compromisos de disponibilidad o soporte propios de
+un sistema comercial en producción.
+
+\FloatBarrier
+
+% ============================================================
+% CIERRE DEL MANUAL TÉCNICO
+% ============================================================
+
+\subsection{Consideraciones finales}
+\label{subsec:consideraciones_finales_tecnico}
+
+El presente manual técnico y de mantenimiento consolida
+la información necesaria para comprender la arquitectura,
+la organización del código fuente, los servicios API,
+los mecanismos de generación procedural, la integración
+del componente de aprendizaje automático, la persistencia,
+el despliegue y las estrategias de aseguramiento de
+calidad de Rhyzome.
+
+La documentación presentada constituye una referencia
+para futuros desarrolladores, responsables de mantenimiento
+e interesados en continuar la evolución del sistema.
+
+Su utilización debe complementarse con el código fuente,
+los archivos de configuración, las evidencias técnicas,
+el manual de instalación y configuración RHY-MAN-01,
+el manual de usuario RHY-MAN-02 y el informe final
+del proyecto.
+
+La conservación y actualización de estos elementos
+facilita la transferencia de conocimiento, la
+reproducibilidad técnica y la continuidad del
+desarrollo de Rhyzome.
+
+\FloatBarrier
